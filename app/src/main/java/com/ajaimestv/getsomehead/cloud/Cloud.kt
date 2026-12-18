@@ -130,6 +130,10 @@ class Cloud(private val context: Context) {
         }.toMap()
     }
 
+    suspend fun deleteHistory(uid: String, year: Int) {
+        historyDoc(uid, year).delete().await()
+    }
+
     /** Guarda los días (se añaden a los que ya hubiera en la cuenta). */
     suspend fun saveHistory(uid: String, year: Int, days: Collection<DailyWord>) {
         if (days.isEmpty()) return

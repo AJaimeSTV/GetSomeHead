@@ -113,6 +113,28 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
+     * SOLO PARA PRUEBAS: borra las palabras de todos los días (también la de hoy) en el móvil
+     * y en la cuenta, y vuelve a elegir la de hoy de la librería seleccionada.
+     */
+    fun clearHistoryForTesting() {
+        viewModelScope.launch {
+            val uid = _user.value?.uid
+            val year = WordOfTheDay.todayInMadrid().year
+            val cloudOk = uid == null || runCatching { cloud.deleteHistory(uid, year) }
+                .onFailure { Log.w(TAG, "No se pudo borrar el historial de la cuenta", it) }
+                .isSuccess
+            repository.clearHistory()
+            repository.refresh()
+            if (cloudOk) syncHistory()
+            _message.value = if (cloudOk) {
+                "Historial borrado. Ya puedes volver a rellenar los días."
+            } else {
+                "Borrado del móvil, pero no de tu cuenta. Comprueba que has pegado las reglas nuevas en Firebase."
+            }
+        }
+    }
+
+    /**
      * Con sesión iniciada, junta el historial de palabras del móvil con el de la cuenta
      * (manda la cuenta si un día está en los dos) y sube a la cuenta lo que le falte.
      */
