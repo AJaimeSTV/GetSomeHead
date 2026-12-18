@@ -17,7 +17,20 @@ import java.util.UUID
  * Guarda y lee todo en el propio móvil (un archivo JSON en la carpeta privada de la app).
  * Más adelante, con login, aquí se añadirá la sincronización con la nube.
  */
-class LibraryRepository(private val context: Context) {
+class LibraryRepository private constructor(private val context: Context) {
+
+    companion object {
+        @Volatile private var instance: LibraryRepository? = null
+
+        /** Una sola copia para toda la app (pantallas y widget), así nunca se pisan los datos. */
+        fun get(context: Context): LibraryRepository =
+            instance ?: synchronized(this) {
+                instance ?: LibraryRepository(context.applicationContext).also { instance = it }
+            }
+    }
+
+    /** Se avisa cada vez que cambian los datos guardados (el widget lo usa para repintarse). */
+    var onChanged: (suspend () -> Unit)? = null
 
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     private val file = File(context.filesDir, "estado.json")
@@ -78,16 +91,21 @@ class LibraryRepository(private val context: Context) {
     private suspend fun wordsOf(library: Library): List<String> =
         if (library.kind == LibraryKind.GENERAL) loadGeneralWords() else library.words
 
-    private suspend fun update(change: suspend (AppState) -> AppState) = mutex.withLock {
-        if (!loaded) {
-            _state.value = readFromDisk()
-            loaded = true
+    private suspend fun update(change: suspend (AppState) -> AppState) {
+        var changed = false
+        mutex.withLock {
+            if (!loaded) {
+                _state.value = readFromDisk()
+                loaded = true
+            }
+            val newState = change(_state.value)
+            if (newState != _state.value) {
+                _state.value = newState
+                writeToDisk(newState)
+                changed = true
+            }
         }
-        val newState = change(_state.value)
-        if (newState != _state.value) {
-            _state.value = newState
-            writeToDisk(newState)
-        }
+        if (changed) onChanged?.invoke()
     }
 
     private suspend fun loadGeneralWords(): List<String> {
