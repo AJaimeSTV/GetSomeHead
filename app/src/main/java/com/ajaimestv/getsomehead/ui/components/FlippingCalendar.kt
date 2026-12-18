@@ -57,6 +57,7 @@ private data class Flip(val from: LocalDate, val to: LocalDate, val forward: Boo
  * - Deslizar hacia arriba: día siguiente. Hacia abajo: día anterior (animación de pasar hoja).
  * - Deslizar a la izquierda: mes siguiente. A la derecha: mes anterior, mismo día
  *   (o el último del mes si ese día no existe). El nombre del mes sale y entra deslizándose.
+ * - No se puede pasar de hoy: el futuro no se ve.
  */
 @Composable
 fun FlippingCalendar(state: AppState, today: LocalDate, modifier: Modifier = Modifier) {
@@ -77,6 +78,7 @@ fun FlippingCalendar(state: AppState, today: LocalDate, modifier: Modifier = Mod
     fun changeDay(delta: Long) {
         if (flip != null) return
         val target = shown.plusDays(delta)
+        if (target.isAfter(today)) return // No se puede ver el futuro.
         flip = Flip(shown, target, forward = delta > 0)
         shownText = target.toString()
         scope.launch {
@@ -88,9 +90,15 @@ fun FlippingCalendar(state: AppState, today: LocalDate, modifier: Modifier = Mod
 
     fun changeMonth(delta: Long) {
         if (flip != null) return
-        monthDirection = if (delta > 0) 1 else -1
         // plusMonths ya ajusta al último día del mes si el día no existe (31 → 30, 28...).
-        shownText = shown.plusMonths(delta).toString()
+        var target = shown.plusMonths(delta)
+        // Hacia delante como mucho hasta hoy: si el mes es el actual, se queda en hoy.
+        if (target.isAfter(today)) {
+            if (shown.year == today.year && shown.month == today.month) return
+            target = today
+        }
+        monthDirection = if (delta > 0) 1 else -1
+        shownText = target.toString()
     }
 
     fun goToday() {

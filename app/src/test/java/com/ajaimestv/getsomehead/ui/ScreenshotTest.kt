@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.ajaimestv.getsomehead.ui.components.CalendarCardData
-import com.ajaimestv.getsomehead.ui.components.CalendarPage
 import com.ajaimestv.getsomehead.ui.components.FlipPages
 import com.ajaimestv.getsomehead.ui.components.MonthBand
 import com.ajaimestv.getsomehead.ui.components.MonthText
@@ -66,13 +65,13 @@ class ScreenshotTest {
     }
 
     private val hoy = CalendarCardData("diciembre", 18, "viernes", "pepino", "General")
-    private val manana = CalendarCardData.forDate(LocalDate.of(2026, 12, 19), null, LocalDate.of(2026, 12, 18))
+    private val ayer = CalendarCardData.forDate(LocalDate.of(2026, 12, 17), DailyWord("2026-12-17", "botijo", "c", "Clásicos del grupo"), LocalDate.of(2026, 12, 18))
 
     @Test
     fun pasarHojaAdelante() = shoot("hoja-adelante") {
         Column(Modifier.fillMaxSize().background(Palette.Fondo).padding(20.dp)) {
             MonthBand { MonthText("diciembre") }
-            FlipPages(hoy, manana, forward = true, progress = 0.35f, modifier = Modifier.weight(1f))
+            FlipPages(ayer, hoy, forward = true, progress = 0.35f, modifier = Modifier.weight(1f))
         }
     }
 
@@ -80,15 +79,7 @@ class ScreenshotTest {
     fun pasarHojaAtras() = shoot("hoja-atras") {
         Column(Modifier.fillMaxSize().background(Palette.Fondo).padding(20.dp)) {
             MonthBand { MonthText("diciembre") }
-            FlipPages(manana, hoy, forward = false, progress = 0.6f, modifier = Modifier.weight(1f))
-        }
-    }
-
-    @Test
-    fun diaFuturo() = shoot("dia-futuro") {
-        Column(Modifier.fillMaxSize().background(Palette.Fondo).padding(20.dp)) {
-            MonthBand { MonthText("diciembre") }
-            CalendarPage(manana, Modifier.weight(1f))
+            FlipPages(hoy, ayer, forward = false, progress = 0.6f, modifier = Modifier.weight(1f))
         }
     }
 
