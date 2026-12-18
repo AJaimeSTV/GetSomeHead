@@ -1,6 +1,21 @@
 package com.ajaimestv.getsomehead
 
+import android.content.Intent
 import android.os.Bundle
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import com.ajaimestv.getsomehead.cloud.ShareLinks
+import com.ajaimestv.getsomehead.ui.screens.EnterCodeDialog
+import com.ajaimestv.getsomehead.ui.screens.IncomingDialog
+import com.ajaimestv.getsomehead.ui.screens.MergeDialog
+import com.ajaimestv.getsomehead.ui.screens.MessageDialog
+import com.ajaimestv.getsomehead.ui.screens.ShareDialog
+import com.ajaimestv.getsomehead.ui.theme.Palette
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
@@ -27,9 +42,22 @@ class MainActivity : ComponentActivity() {
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
         )
+        handleLink(intent)
         setContent {
-            GetSomeHeadTheme { App() }
+            GetSomeHeadTheme { App(pendingCode = pendingCode.value, onCodeHandled = { pendingCode.value = null }) }
         }
+    }
+
+    /** Código de librería compartida recibido por enlace, pendiente de abrir. */
+    private val pendingCode = mutableStateOf<String?>(null)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleLink(intent)
+    }
+
+    private fun handleLink(intent: Intent?) {
+        ShareLinks.codeFrom(intent?.data)?.let { pendingCode.value = it }
     }
 }
 
@@ -38,10 +66,25 @@ class MainActivity : ComponentActivity() {
  * "home", "libraries", "editor:" (nueva) o "editor:<id>" (editar).
  */
 @Composable
-private fun App(vm: MainViewModel = viewModel()) {
+private fun App(pendingCode: String?, onCodeHandled: () -> Unit, vm: MainViewModel = viewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
     val generalCount by vm.generalCount.collectAsStateWithLifecycle()
+    val user by vm.user.collectAsStateWithLifecycle()
+    val busy by vm.busy.collectAsStateWithLifecycle()
+    val message by vm.message.collectAsStateWithLifecycle()
+    val mergeRequest by vm.mergeRequest.collectAsStateWithLifecycle()
+    val shareInfo by vm.shareInfo.collectAsStateWithLifecycle()
+    val incoming by vm.incoming.collectAsStateWithLifecycle()
     var screen by rememberSaveable { mutableStateOf("home") }
+    var enteringCode by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+
+    LaunchedEffect(pendingCode) {
+        if (pendingCode != null) {
+            vm.openSharedCode(pendingCode)
+            onCodeHandled()
+        }
+    }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.onAppVisible() }
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { vm.onAppHidden() }
@@ -61,6 +104,12 @@ private fun App(vm: MainViewModel = viewModel()) {
             onSelect = vm::selectLibrary,
             onEdit = { id -> screen = "editor:$id" },
             onCreate = { screen = "editor:" },
+            user = user,
+            cloudAvailable = vm.cloudAvailable,
+            onSignIn = { vm.signIn(context) },
+            onSignOut = vm::signOut,
+            onShare = vm::share,
+            onEnterCode = { enteringCode = true },
         )
         screen.startsWith("editor:") -> {
             val id = screen.removePrefix("editor:").ifEmpty { null }
@@ -77,6 +126,22 @@ private fun App(vm: MainViewModel = viewModel()) {
                     back()
                 },
             )
+        }
+    }
+
+    mergeRequest?.let { MergeDialog(it, vm::confirmMerge, vm::cancelMerge) }
+    shareInfo?.let { ShareDialog(it, vm::dismissShare) }
+    incoming?.let { IncomingDialog(it, user != null, vm::acceptIncoming, vm::rejectIncoming) }
+    if (enteringCode) {
+        EnterCodeDialog(
+            onConfirm = { enteringCode = false; vm.openTypedCode(it) },
+            onDismiss = { enteringCode = false },
+        )
+    }
+    message?.let { MessageDialog(it, vm::dismissMessage) }
+    if (busy) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(color = Palette.Acento)
         }
     }
 }

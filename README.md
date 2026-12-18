@@ -10,13 +10,26 @@ App de Android para el grupo de amigos: cada día te da una palabra para complet
 - **Librerías**: la General (14.034 sustantivos de uso actual) y las que crees tú. Solo puede haber una activa.
 - Funciona **sin cuenta**: todo se guarda en el móvil.
 
-Próximos pasos: login opcional con Google, compartir librerías con un enlace y el widget de pantalla de inicio.
+- **Widget** de pantalla de inicio con la hoja de calendario.
+- **Cuenta de Google opcional** (botón en Librerías) para guardar tus librerías en la nube.
+- **Compartir librerías**: enlace (WhatsApp, email…), código QR o código corto de 6 caracteres.
+
+## Firebase (login y compartir)
+
+La app usa Firebase. Sin el archivo `app/google-services.json` compila igual, pero sin login ni compartir.
+
+1. Proyecto en console.firebase.google.com con una app Android `com.ajaimestv.getsomehead`
+   y la huella SHA-1 de `app/debug.keystore`.
+2. Copiar `google-services.json` a `app/`.
+3. Authentication: activar los proveedores **Google** y **Anónimo** (el anónimo se usa al compartir sin cuenta).
+4. Firestore Database: crearla y pegar en Reglas el contenido de `firestore.rules`.
+
+Los enlaces de compartir apuntan a una página gratuita en GitHub Pages (`docs/l/index.html`).
 
 ## Cómo probarla en el móvil
 
-Cada vez que se sube código a GitHub, se compila la app automáticamente. En la pestaña **Actions** del
-repositorio, abre la última ejecución y descarga **GetSomeHead-apk**. Descomprime el zip, pasa el `.apk`
-al móvil y ábrelo (Android pedirá permiso para instalar apps de fuera de Play Store).
+Cada versión nueva se publica en [Releases](https://github.com/AJaimeSTV/GetSomeHead/releases/latest):
+descarga el `.apk` desde el móvil y ábrelo (Android pedirá permiso para instalar apps de fuera de Play Store).
 
 ## Para desarrollar
 

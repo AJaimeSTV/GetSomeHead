@@ -55,26 +55,39 @@ class LibraryRepository private constructor(private val context: Context) {
 
     suspend fun selectLibrary(id: String) = update { it.copy(selectedLibraryId = id) }
 
-    /** Crea una librería nueva o guarda los cambios de una existente. Devuelve su id. */
-    suspend fun saveLibrary(id: String?, name: String, words: List<String>): String {
-        val newId = id ?: UUID.randomUUID().toString()
+    /**
+     * Crea una librería nueva o guarda los cambios de una existente.
+     * Las nuevas pertenecen a [ownerUid] (la cuenta con sesión, o ninguna). Devuelve la librería guardada.
+     */
+    suspend fun saveLibrary(id: String?, name: String, words: List<String>, ownerUid: String?): Library {
+        lateinit var saved: Library
         update { state ->
-            val library = Library(
-                id = newId,
+            val existing = state.personalLibraries.find { it.id == id }
+            saved = Library(
+                id = existing?.id ?: UUID.randomUUID().toString(),
                 name = name.trim(),
                 kind = LibraryKind.PERSONAL,
                 words = words,
+                ownerUid = existing?.ownerUid ?: ownerUid,
                 updatedAt = System.currentTimeMillis(),
             )
-            val exists = state.personalLibraries.any { it.id == newId }
-            val list = if (exists) {
-                state.personalLibraries.map { if (it.id == newId) library else it }
+            val list = if (existing != null) {
+                state.personalLibraries.map { if (it.id == saved.id) saved else it }
             } else {
-                state.personalLibraries + library
+                state.personalLibraries + saved
             }
             state.copy(personalLibraries = list)
         }
-        return newId
+        return saved
+    }
+
+    /** Cambio libre del estado (para juntar con la cuenta, etc.). */
+    suspend fun edit(change: (AppState) -> AppState) = update { change(it) }
+
+    /** Lee el estado guardado (sin elegir palabra). */
+    suspend fun current(): AppState {
+        update { it }
+        return state.value
     }
 
     suspend fun deleteLibrary(id: String) = update { state ->
