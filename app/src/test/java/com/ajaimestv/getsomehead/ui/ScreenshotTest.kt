@@ -85,7 +85,7 @@ class ScreenshotTest {
         HomeScreen(
             state,
             onOpenLibraries = {},
-            rarity = mapOf("pepino" to WordRarity(Tier.ARTEFACTO, 100, 0.31)),
+            rarity = mapOf("pepino" to WordRarity(Tier.CR7, 100, 0.31)),
             onInfo = {},
         )
     }

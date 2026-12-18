@@ -14,13 +14,13 @@ enum class Tier(val label: String, val from: Int, val color: Long) {
     POCO_COMUN("Poco común", 25, 0xFF1EFF00),
     RARA("Rara", 50, 0xFF0070FF),
     EPICA("Épica", 75, 0xFFA335EE),
-    LEGENDARIA("Legendaria", 95, 0xFFFF8000),
-    ASTRAL("Astral", 99, 0xFFE268A8),
-    ARTEFACTO("Artefacto", 100, 0xFFE5CC80);
+    MITICO("Mítico", 95, 0xFFFF8000),
+    LEGENDARIO("Legendario", 99, 0xFFE268A8),
+    CR7("CR7 EL BICHO", 100, 0xFFE5CC80);
 
     /** Las tres más altas brillan; las dos últimas, además, con brillo animado. */
-    val shines: Boolean get() = this >= LEGENDARIA
-    val animated: Boolean get() = this >= ASTRAL
+    val shines: Boolean get() = this >= MITICO
+    val animated: Boolean get() = this >= LEGENDARIO
 
     companion object {
         fun forPercentile(p: Int): Tier = entries.last { p >= it.from }

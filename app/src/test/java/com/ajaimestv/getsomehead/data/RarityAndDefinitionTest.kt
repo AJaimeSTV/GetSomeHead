@@ -14,10 +14,10 @@ class RarityAndDefinitionTest {
         assertEquals(Tier.RARA, Tier.forPercentile(50))
         assertEquals(Tier.EPICA, Tier.forPercentile(75))
         assertEquals(Tier.EPICA, Tier.forPercentile(94))
-        assertEquals(Tier.LEGENDARIA, Tier.forPercentile(95))
-        assertEquals(Tier.LEGENDARIA, Tier.forPercentile(98))
-        assertEquals(Tier.ASTRAL, Tier.forPercentile(99))
-        assertEquals(Tier.ARTEFACTO, Tier.forPercentile(100))
+        assertEquals(Tier.MITICO, Tier.forPercentile(95))
+        assertEquals(Tier.MITICO, Tier.forPercentile(98))
+        assertEquals(Tier.LEGENDARIO, Tier.forPercentile(99))
+        assertEquals(Tier.CR7, Tier.forPercentile(100))
     }
 
     @Test
@@ -26,7 +26,7 @@ class RarityAndDefinitionTest {
         assertEquals(0, table["casa"]!!.percentile)
         assertEquals(50, table["pepino"]!!.percentile)
         assertEquals(100, table["templete"]!!.percentile)
-        assertEquals(Tier.ARTEFACTO, table["templete"]!!.tier)
+        assertEquals(Tier.CR7, table["templete"]!!.tier)
         // Zipf 3,4 → 10^0,4 ≈ 2,5 veces por millón.
         assertEquals(2.51, table["pepino"]!!.perMillion, 0.01)
     }

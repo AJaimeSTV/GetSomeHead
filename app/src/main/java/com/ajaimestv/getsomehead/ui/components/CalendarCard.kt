@@ -240,7 +240,7 @@ fun CalendarPage(data: CalendarCardData, modifier: Modifier = Modifier, onInfo: 
 
 /**
  * La palabra del día, ajustada al ancho. Si sabemos su tier, lleva un borde de su color
- * y un brillo alrededor (más fuerte cuanto más rara; animado en Astral y Artefacto).
+ * y un brillo alrededor (más fuerte cuanto más rara; animado en Legendario y CR7 EL BICHO).
  */
 @Composable
 fun WordText(word: String, rarity: WordRarity?) {
@@ -279,7 +279,7 @@ fun WordText(word: String, rarity: WordRarity?) {
     }
 }
 
-/** Intensidad del brillo según el tier: de nada (Común) a máximo (Artefacto), con latido en los dos últimos. */
+/** Intensidad del brillo según el tier: de nada (Común) a máximo (CR7 EL BICHO), con latido en los dos últimos. */
 @Composable
 private fun glowStrength(rarity: WordRarity): Float {
     val base = when (rarity.tier) {
@@ -287,8 +287,8 @@ private fun glowStrength(rarity: WordRarity): Float {
         Tier.POCO_COMUN -> 0.35f
         Tier.RARA -> 0.5f
         Tier.EPICA -> 0.65f
-        Tier.LEGENDARIA -> 0.85f
-        Tier.ASTRAL, Tier.ARTEFACTO -> 1f
+        Tier.MITICO -> 0.85f
+        Tier.LEGENDARIO, Tier.CR7 -> 1f
     }
     if (!rarity.tier.animated) return base
     val t = rememberInfiniteTransition(label = "latido")
