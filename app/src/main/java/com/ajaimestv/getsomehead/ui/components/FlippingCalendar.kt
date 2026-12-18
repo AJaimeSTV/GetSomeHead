@@ -102,6 +102,9 @@ fun FlippingCalendar(
         // Si aún se está pasando una hoja, se termina de golpe y empieza la siguiente.
         flipJob?.cancel()
         flip = Flip(from, target, forward = delta > 0)
+        // Si al pasar hoja cambia el mes (del 31 al 1 o al revés), el mes se desliza
+        // igual que al cambiar de mes con el dedo.
+        monthDirection = if (delta > 0) 1 else -1
         shownText = target.toString()
         flipJob = scope.launch {
             try {
@@ -184,7 +187,7 @@ fun FlippingCalendar(
             if (shown != today) {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
                     Text(
-                        "HOY",
+                        "VOLVER",
                         color = Palette.Acento,
                         fontFamily = Inter,
                         fontWeight = FontWeight.Bold,

@@ -13,10 +13,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.runtime.remember
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -29,8 +32,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -44,6 +45,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -147,9 +149,14 @@ fun MonthText(month: String) {
 /** La hoja de un día (todo lo que hay debajo de la franja del mes). Fondo opaco para poder pasarla. */
 @Composable
 fun CalendarPage(data: CalendarCardData, modifier: Modifier = Modifier, onInfo: (() -> Unit)? = null) {
-    Box(modifier.fillMaxWidth().background(Palette.Papel)) {
+    BoxWithConstraints(modifier.fillMaxWidth().background(Palette.Papel)) {
+        // En hojas bajitas (móviles pequeños o letra grande del sistema) todo se reduce a la vez,
+        // para que quepa; la palabra se queda con el hueco que sobre. 520 dp = hoja de un móvil normal.
+        val fontScale = LocalDensity.current.fontScale
+        val k = (maxHeight / (520.dp * fontScale)).coerceIn(0.62f, 1f)
+        val showInfo = onInfo != null && data.hasWord
         // Abajo se deja hueco para el botón "?" cuando lo hay.
-        val bottomGap = if (onInfo != null && data.hasWord) 44.dp else 0.dp
+        val bottomGap = if (showInfo) 46.dp * k else 8.dp * k
         Column(Modifier.fillMaxSize().padding(start = 20.dp, end = 20.dp, bottom = bottomGap)) {
             // Número del día y día de la semana, con línea discontinua debajo
             Row(
@@ -166,40 +173,47 @@ fun CalendarPage(data: CalendarCardData, modifier: Modifier = Modifier, onInfo: 
                             pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 6.dp.toPx())),
                         )
                     },
-                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                horizontalArrangement = Arrangement.spacedBy(12.dp * k, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(data.day.toString(), color = Palette.Tinta, fontFamily = Anton, fontSize = 56.sp, lineHeight = 56.sp)
+                Text(data.day.toString(), color = Palette.Tinta, fontFamily = Anton, fontSize = 56.sp * k, lineHeight = 56.sp * k)
                 Text(
                     data.weekday.uppercase(),
                     color = Palette.Tinta,
                     fontFamily = Inter,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 38.sp,
-                    lineHeight = 38.sp,
+                    fontSize = 38.sp * k,
+                    lineHeight = 38.sp * k,
                     letterSpacing = 0.5.sp,
                     maxLines = 1,
                 )
             }
-            // "cabeza de" + la palabra
+            // "cabeza de" + la palabra + librería y tier
             Column(
-                Modifier.fillMaxWidth().weight(2f),
+                Modifier.fillMaxWidth().weight(2f).padding(top = 6.dp * k),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                Text("cabeza de", color = Color4A, fontFamily = Inter, fontSize = 32.sp, lineHeight = 35.sp)
-                WordText(data.word, data.rarity.takeIf { data.note == null })
+                Text("cabeza de", color = Color4A, fontFamily = Inter, fontSize = 32.sp * k, lineHeight = 35.sp * k, maxLines = 1)
+                // La palabra ocupa solo el hueco que dejan los demás textos, así nunca los echa fuera.
+                WordText(
+                    data.word,
+                    data.rarity.takeIf { data.note == null },
+                    Modifier.weight(1f, fill = false),
+                )
                 if (data.note != null) {
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(12.dp * k))
                     Text(
                         data.note,
                         color = Palette.TextoSuaveSobrePapel,
                         fontFamily = Inter,
-                        fontSize = 18.sp,
+                        fontSize = 18.sp * k,
+                        lineHeight = 22.sp * k,
                         textAlign = TextAlign.Center,
+                        maxLines = 2,
                     )
                 } else if (data.libraryName.isNotEmpty()) {
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(12.dp * k))
                     Text(
                         buildAnnotatedString {
                             append("de la librería ")
@@ -209,108 +223,103 @@ fun CalendarPage(data: CalendarCardData, modifier: Modifier = Modifier, onInfo: 
                         },
                         color = Palette.TextoSuaveSobrePapel,
                         fontFamily = Inter,
-                        fontSize = 18.sp,
+                        fontSize = 18.sp * k,
+                        lineHeight = 22.sp * k,
                         textAlign = TextAlign.Center,
                         maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
                 if (data.note == null && data.rarity != null) {
-                    Spacer(Modifier.height(10.dp))
-                    RarityLine(data.rarity)
+                    Spacer(Modifier.height(8.dp * k))
+                    RarityLine(data.rarity, k)
                 }
             }
         }
-        if (onInfo != null && data.hasWord) {
+        if (showInfo) {
             Box(
                 Modifier
                     .align(Alignment.BottomStart)
-                    .padding(10.dp)
-                    .size(38.dp)
+                    .padding(10.dp * k)
+                    .size(38.dp * k)
                     .clip(CircleShape)
                     .background(Palette.Tinta)
-                    .clickable(role = Role.Button, onClickLabel = "Ver qué significa") { onInfo() }
+                    .clickable(role = Role.Button, onClickLabel = "Ver qué significa") { onInfo?.invoke() }
                     .semantics { contentDescription = "Qué significa ${data.word}" },
                 contentAlignment = Alignment.Center,
             ) {
-                Text("?", color = Palette.Papel, fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 22.sp, lineHeight = 22.sp)
+                Text("?", color = Palette.Papel, fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 22.sp * k, lineHeight = 22.sp * k)
             }
         }
     }
 }
 
 /**
- * La palabra del día, ajustada al ancho. Si sabemos su tier, lleva un borde de su color
- * y un brillo alrededor (más fuerte cuanto más rara; animado en Legendario y CR7 EL BICHO).
+ * La palabra del día, lo más grande posible sin pasarse del ancho ni del alto disponibles.
+ * El tamaño se recalcula cada vez que cambia el hueco (pantalla, teclado, tamaño de letra).
+ * Si sabemos su tier, lleva un borde fino de su color.
  */
 @Composable
-fun WordText(word: String, rarity: WordRarity?) {
-    val autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = 140.sp, stepSize = 2.sp)
-    val base = TextStyle(fontFamily = Anton, textAlign = TextAlign.Center)
+fun WordText(word: String, rarity: WordRarity?, modifier: Modifier = Modifier) {
     val text = word.uppercase()
-    // Hueco a los lados para que quepan el borde y el brillo.
-    val side = if (rarity != null) 6.dp else 0.dp
-    Box(Modifier.fillMaxWidth().padding(horizontal = side), contentAlignment = Alignment.Center) {
+    val base = TextStyle(fontFamily = Anton, textAlign = TextAlign.Center)
+    val density = LocalDensity.current
+    val strokePx = with(density) { 5.dp.toPx() }
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        // Con borde se deja un poco de margen para que no se corte.
+        val margin = if (rarity != null) strokePx else 0f
+        val maxW = constraints.maxWidth - margin
+        val maxH = if (constraints.hasBoundedHeight) constraints.maxHeight - margin else Float.MAX_VALUE
+        val fontSize = remember(text, maxW, maxH, density.density, density.fontScale) {
+            fitFontSize(text, maxW.toFloat(), maxH.toFloat()) { size ->
+                measurer.measure(text, base.copy(fontSize = size.sp, lineHeight = (size * 1.1f).sp), maxLines = 1, softWrap = false).size
+            }
+        }
+        val style = base.copy(fontSize = fontSize.sp, lineHeight = (fontSize * 1.1f).sp)
         if (rarity != null) {
-            val color = Color(rarity.tier.color)
-            val strength = glowStrength(rarity)
-            val stroke = with(LocalDensity.current) { 7.dp.toPx() }
-            val blur = with(LocalDensity.current) { 18.dp.toPx() }
-            BasicText(
+            Text(
                 text,
-                modifier = Modifier.fillMaxWidth(),
-                style = base.copy(
-                    color = color,
-                    drawStyle = Stroke(width = stroke, join = StrokeJoin.Round),
-                    shadow = Shadow(color.copy(alpha = strength), Offset.Zero, blur * strength.coerceAtLeast(0.3f)),
-                ),
+                style = style.copy(color = Color(rarity.tier.color), drawStyle = Stroke(width = strokePx, join = StrokeJoin.Round)),
                 maxLines = 1,
                 softWrap = false,
-                autoSize = autoSize,
             )
         }
-        BasicText(
-            text,
-            modifier = Modifier.fillMaxWidth(),
-            style = base.copy(color = Palette.Tinta),
-            maxLines = 1,
-            softWrap = false,
-            autoSize = autoSize,
-        )
+        Text(text, style = style.copy(color = Palette.Tinta), maxLines = 1, softWrap = false)
     }
 }
 
-/** Intensidad del brillo según el tier: de nada (Común) a máximo (CR7 EL BICHO), con latido en los dos últimos. */
-@Composable
-private fun glowStrength(rarity: WordRarity): Float {
-    val base = when (rarity.tier) {
-        Tier.COMUN -> 0f
-        Tier.POCO_COMUN -> 0.35f
-        Tier.RARA -> 0.5f
-        Tier.EPICA -> 0.65f
-        Tier.MITICO -> 0.85f
-        Tier.LEGENDARIO, Tier.CR7 -> 1f
+/** Busca el tamaño de letra más grande (entre 18 y 140) con el que [text] cabe en el hueco. */
+internal fun fitFontSize(text: String, maxW: Float, maxH: Float, measure: (Float) -> IntSize): Float {
+    var lo = 18f
+    var hi = 140f
+    fun fits(size: Float) = measure(size).let { it.width <= maxW && it.height <= maxH }
+    if (fits(hi)) return hi
+    if (!fits(lo)) return lo
+    repeat(10) {
+        val mid = (lo + hi) / 2
+        if (fits(mid)) lo = mid else hi = mid
     }
-    if (!rarity.tier.animated) return base
-    val t = rememberInfiniteTransition(label = "latido")
-    return t.animateFloat(0.45f, 1f, infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "latido").value
+    return lo
 }
 
 /** "ÉPICA · percentil 82 · 3,4 por millón", con el color del tier (y brillo en los más altos). */
 @Composable
-fun RarityLine(rarity: WordRarity) {
+fun RarityLine(rarity: WordRarity, k: Float = 1f) {
     val color = Color(rarity.tier.color)
     val glow = if (rarity.tier.animated) {
         val t = rememberInfiniteTransition(label = "brillo")
         t.animateFloat(0.35f, 1f, infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "brillo").value
     } else if (rarity.tier.shines) 0.7f else 0f
     val textOnPill = if (color.luminance() > 0.45f) Palette.Tinta else Palette.Blanco
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp * k)) {
         Text(
             rarity.tier.label.uppercase(),
             color = textOnPill,
             fontFamily = Inter,
             fontWeight = FontWeight.Bold,
-            fontSize = 13.sp,
+            fontSize = 13.sp * k,
+            lineHeight = 16.sp * k,
             letterSpacing = 1.sp,
             modifier = Modifier
                 .then(
@@ -319,13 +328,14 @@ fun RarityLine(rarity: WordRarity) {
                 )
                 .clip(RoundedCornerShape(10.dp))
                 .background(color)
-                .padding(horizontal = 8.dp, vertical = 3.dp),
+                .padding(horizontal = 8.dp * k, vertical = 3.dp * k),
         )
         Text(
             "percentil ${rarity.percentile} · ${formatPerMillion(rarity.perMillion)} por millón",
             color = Palette.TextoSuaveSobrePapel,
             fontFamily = Inter,
-            fontSize = 14.sp,
+            fontSize = 14.sp * k,
+            lineHeight = 17.sp * k,
             maxLines = 1,
         )
     }
