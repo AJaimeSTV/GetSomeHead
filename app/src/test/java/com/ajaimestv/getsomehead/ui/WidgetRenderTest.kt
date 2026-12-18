@@ -1,0 +1,35 @@
+package com.ajaimestv.getsomehead.ui
+
+import android.graphics.Bitmap
+import androidx.test.core.app.ApplicationProvider
+import com.ajaimestv.getsomehead.ui.components.CalendarCardData
+import com.ajaimestv.getsomehead.widget.CardRenderer
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+/** Pinta el widget en varios tamaños y guarda las imágenes para revisarlas. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "xxhdpi")
+class WidgetRenderTest {
+
+    private val data = CalendarCardData("diciembre", 18, "viernes", "pepino", "General")
+
+    private fun save(name: String, w: Float, h: Float, d: CalendarCardData = data) {
+        val bmp = CardRenderer.render(ApplicationProvider.getApplicationContext(), d, w, h)
+        val out = File("build/outputs/roborazzi/$name.png").apply { parentFile?.mkdirs() }
+        out.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test
+    fun tamanos() {
+        save("widget-2x2", 160f, 170f)
+        save("widget-4x2", 330f, 170f)
+        save("widget-4x1", 330f, 80f)
+        save("widget-2x2-larga", 160f, 170f, data.copy(word = "electrodoméstico"))
+    }
+}

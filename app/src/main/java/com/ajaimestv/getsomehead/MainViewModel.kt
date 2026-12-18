@@ -15,7 +15,7 @@ import kotlinx.coroutines.launch
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
 
-    private val repository = LibraryRepository(app)
+    private val repository = LibraryRepository.get(app)
     val state: StateFlow<AppState> = repository.state
     val generalLibrary = repository.generalLibrary
 
