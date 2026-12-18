@@ -13,6 +13,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -45,6 +49,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ajaimestv.getsomehead.data.DailyWord
+import com.ajaimestv.getsomehead.data.Tier
 import com.ajaimestv.getsomehead.data.WordRarity
 import com.ajaimestv.getsomehead.ui.theme.Anton
 import com.ajaimestv.getsomehead.ui.theme.Inter
@@ -183,18 +188,7 @@ fun CalendarPage(data: CalendarCardData, modifier: Modifier = Modifier, onInfo: 
                 verticalArrangement = Arrangement.Center,
             ) {
                 Text("cabeza de", color = Color4A, fontFamily = Inter, fontSize = 32.sp, lineHeight = 35.sp)
-                BasicText(
-                    data.word.uppercase(),
-                    modifier = Modifier.fillMaxWidth(),
-                    style = TextStyle(
-                        color = Palette.Tinta,
-                        fontFamily = Anton,
-                        textAlign = TextAlign.Center,
-                    ),
-                    maxLines = 1,
-                    softWrap = false,
-                    autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = 140.sp, stepSize = 2.sp),
-                )
+                WordText(data.word, data.rarity.takeIf { data.note == null })
                 if (data.note != null) {
                     Spacer(Modifier.height(16.dp))
                     Text(
@@ -242,6 +236,63 @@ fun CalendarPage(data: CalendarCardData, modifier: Modifier = Modifier, onInfo: 
             }
         }
     }
+}
+
+/**
+ * La palabra del día, ajustada al ancho. Si sabemos su tier, lleva un borde de su color
+ * y un brillo alrededor (más fuerte cuanto más rara; animado en Astral y Artefacto).
+ */
+@Composable
+fun WordText(word: String, rarity: WordRarity?) {
+    val autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = 140.sp, stepSize = 2.sp)
+    val base = TextStyle(fontFamily = Anton, textAlign = TextAlign.Center)
+    val text = word.uppercase()
+    // Hueco a los lados para que quepan el borde y el brillo.
+    val side = if (rarity != null) 6.dp else 0.dp
+    Box(Modifier.fillMaxWidth().padding(horizontal = side), contentAlignment = Alignment.Center) {
+        if (rarity != null) {
+            val color = Color(rarity.tier.color)
+            val strength = glowStrength(rarity)
+            val stroke = with(LocalDensity.current) { 7.dp.toPx() }
+            val blur = with(LocalDensity.current) { 18.dp.toPx() }
+            BasicText(
+                text,
+                modifier = Modifier.fillMaxWidth(),
+                style = base.copy(
+                    color = color,
+                    drawStyle = Stroke(width = stroke, join = StrokeJoin.Round),
+                    shadow = Shadow(color.copy(alpha = strength), Offset.Zero, blur * strength.coerceAtLeast(0.3f)),
+                ),
+                maxLines = 1,
+                softWrap = false,
+                autoSize = autoSize,
+            )
+        }
+        BasicText(
+            text,
+            modifier = Modifier.fillMaxWidth(),
+            style = base.copy(color = Palette.Tinta),
+            maxLines = 1,
+            softWrap = false,
+            autoSize = autoSize,
+        )
+    }
+}
+
+/** Intensidad del brillo según el tier: de nada (Común) a máximo (Artefacto), con latido en los dos últimos. */
+@Composable
+private fun glowStrength(rarity: WordRarity): Float {
+    val base = when (rarity.tier) {
+        Tier.COMUN -> 0f
+        Tier.POCO_COMUN -> 0.35f
+        Tier.RARA -> 0.5f
+        Tier.EPICA -> 0.65f
+        Tier.LEGENDARIA -> 0.85f
+        Tier.ASTRAL, Tier.ARTEFACTO -> 1f
+    }
+    if (!rarity.tier.animated) return base
+    val t = rememberInfiniteTransition(label = "latido")
+    return t.animateFloat(0.45f, 1f, infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "latido").value
 }
 
 /** "ÉPICA · percentil 82 · 3,4 por millón", con el color del tier (y brillo en los más altos). */
