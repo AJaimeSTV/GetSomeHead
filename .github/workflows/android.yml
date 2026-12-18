@@ -6,6 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -28,3 +31,15 @@ jobs:
         with:
           name: capturas
           path: app/build/outputs/roborazzi/
+      - name: Publicar versión para descargar (solo en main)
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          cp app/build/outputs/apk/debug/app-debug.apk GetSomeHead-$VERSION.apk
+          if ! gh release view "v$VERSION" >/dev/null 2>&1; then
+            gh release create "v$VERSION" GetSomeHead-$VERSION.apk --title "Get Some Head $VERSION" --notes "APK para instalar en Android."
+          else
+            gh release upload "v$VERSION" GetSomeHead-$VERSION.apk --clobber
+          fi

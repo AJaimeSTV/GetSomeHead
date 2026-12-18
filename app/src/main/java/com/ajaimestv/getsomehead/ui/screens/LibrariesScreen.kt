@@ -3,6 +3,7 @@ package com.ajaimestv.getsomehead.ui.screens
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,6 +28,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ajaimestv.getsomehead.cloud.CloudUser
 import com.ajaimestv.getsomehead.data.AppState
 import com.ajaimestv.getsomehead.data.Library
 import com.ajaimestv.getsomehead.ui.components.AccentButton
@@ -49,6 +51,12 @@ fun LibrariesScreen(
     onSelect: (String) -> Unit,
     onEdit: (String) -> Unit,
     onCreate: () -> Unit,
+    user: CloudUser? = null,
+    cloudAvailable: Boolean = false,
+    onSignIn: () -> Unit = {},
+    onSignOut: () -> Unit = {},
+    onShare: (String) -> Unit = {},
+    onEnterCode: () -> Unit = {},
 ) {
     val numbers = NumberFormat.getIntegerInstance(Locale.forLanguageTag("es-ES"))
     Column(
@@ -93,8 +101,21 @@ fun LibrariesScreen(
                     selected = state.selectedLibraryId == library.id,
                     onSelect = { onSelect(library.id) },
                     onEdit = { onEdit(library.id) },
+                    onShare = { onShare(library.id) },
                 )
             }
+            item {
+                Text(
+                    "¿Te han pasado un código? Añadir librería",
+                    color = Palette.Papel, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 16.sp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .clickable(role = Role.Button, onClick = onEnterCode)
+                        .padding(vertical = 14.dp, horizontal = 4.dp),
+                )
+            }
+            item { AccountCard(user, cloudAvailable, onSignIn, onSignOut) }
             item {
                 Text(
                     "La librería General usa el diccionario de FreeLing (IULA, Universitat Pompeu Fabra), " +
@@ -119,6 +140,7 @@ private fun LibraryRow(
     selected: Boolean,
     onSelect: () -> Unit,
     onEdit: (() -> Unit)? = null,
+    onShare: (() -> Unit)? = null,
 ) {
     val shape = RoundedCornerShape(20.dp)
     val textColor = if (selected) Palette.Tinta else Palette.Papel
@@ -148,6 +170,14 @@ private fun LibraryRow(
                 fontSize = 15.sp,
             )
         }
+        if (onShare != null) {
+            RoundIconButton(
+                "Compartir $name",
+                onShare,
+                size = 44.dp,
+                background = if (selected) Palette.Tinta else Palette.Superficie,
+            ) { Icons.Share() }
+        }
         if (onEdit != null) {
             RoundIconButton(
                 "Editar $name",
@@ -155,6 +185,61 @@ private fun LibraryRow(
                 size = 44.dp,
                 background = if (selected) Palette.Tinta else Palette.Superficie,
             ) { Icons.Pencil() }
+        }
+    }
+}
+
+/** Iniciar o cerrar sesión con Google (opcional). */
+@Composable
+private fun AccountCard(user: CloudUser?, available: Boolean, onSignIn: () -> Unit, onSignOut: () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = 6.dp)
+            .clip(RoundedCornerShape(20.dp))
+            .border(BorderStroke(1.dp, Palette.Borde), RoundedCornerShape(20.dp))
+            .padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        if (user == null) {
+            Text("Tu cuenta", color = Palette.Papel, fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Text(
+                "Opcional. Guarda tus librerías en tu cuenta de Google para no perderlas al cambiar de móvil.",
+                color = Palette.TextoSuave, fontFamily = Inter, fontSize = 15.sp, lineHeight = 20.sp,
+            )
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .height(52.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(if (available) Palette.Papel else Palette.Superficie)
+                    .clickable(enabled = available, role = Role.Button, onClick = onSignIn),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    if (available) "Entrar con Google" else "Entrar con Google · muy pronto",
+                    color = if (available) Palette.Tinta else Palette.TextoSuave,
+                    fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 17.sp,
+                )
+            }
+        } else {
+            Text("Sesión iniciada", color = Palette.TextoSuave, fontFamily = Inter, fontSize = 14.sp)
+            Text(
+                user.name ?: user.email ?: "Tu cuenta",
+                color = Palette.Papel, fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 18.sp,
+            )
+            if (user.name != null && user.email != null) {
+                Text(user.email, color = Palette.TextoSuave, fontFamily = Inter, fontSize = 14.sp)
+            }
+            Text(
+                "Cerrar sesión",
+                color = Palette.Papel, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable(role = Role.Button, onClick = onSignOut)
+                    .padding(vertical = 10.dp),
+            )
         }
     }
 }

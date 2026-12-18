@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get Some Head · Librería compartida</title>
+<meta name="robots" content="noindex">
+<style>
+  body { margin: 0; min-height: 100vh; background: #15171C; color: #F4F1EA; font-family: system-ui, sans-serif;
+         display: flex; align-items: center; justify-content: center; }
+  main { max-width: 360px; padding: 32px 24px; text-align: center; }
+  h1 { font-size: 44px; line-height: 0.95; margin: 0 0 28px; letter-spacing: 1px; font-weight: 900; }
+  h1 span { color: #C8102E; font-size: 64px; display: block; }
+  p { color: #B8B4AA; font-size: 17px; line-height: 1.4; }
+  .code { font-size: 36px; font-weight: 900; letter-spacing: 4px; color: #F4F1EA; margin: 8px 0 24px; }
+  a.btn { display: block; background: #C8102E; color: #fff; text-decoration: none; font-weight: 700; font-size: 19px;
+          padding: 20px; border-radius: 20px; margin-top: 12px; }
+  a.alt { display: block; color: #F4F1EA; margin-top: 20px; font-size: 15px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>GET SOME <span>HEAD</span></h1>
+  <p>Te han compartido una librería de palabras.</p>
+  <div class="code" id="code">—</div>
+  <a class="btn" id="open" href="#">Abrir en la app</a>
+  <p>¿No tienes la app? <a class="alt" href="https://github.com/AJaimeSTV/GetSomeHead/releases/latest">Descárgala aquí (Android)</a>
+  Después, abre de nuevo este enlace o escribe el código en Librerías.</p>
+</main>
+<script>
+  const raw = new URLSearchParams(location.search).get('c') || '';
+  const code = raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code) {
+    document.getElementById('code').textContent = code.length === 6 ? code.slice(0, 3) + '-' + code.slice(3) : code;
+    const fallback = encodeURIComponent('https://github.com/AJaimeSTV/GetSomeHead/releases/latest');
+    const intent = 'intent://l/' + code + '#Intent;scheme=getsomehead;package=com.ajaimestv.getsomehead;S.browser_fallback_url=' + fallback + ';end';
+    const isAndroid = /Android/i.test(navigator.userAgent);
+    document.getElementById('open').href = isAndroid ? intent : 'getsomehead://l/' + code;
+  }
+</script>
+</body>
+</html>

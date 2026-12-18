@@ -5,6 +5,12 @@ plugins {
     alias(libs.plugins.roborazzi)
 }
 
+// La configuración de Firebase (google-services.json) se añade aparte. Sin ella la app
+// compila y funciona igual, solo que sin login ni compartir.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "com.ajaimestv.getsomehead"
     compileSdk {
@@ -15,8 +21,8 @@ android {
         applicationId = "com.ajaimestv.getsomehead"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.2.0"
+        versionCode = 4
+        versionName = "0.3.0"
     }
 
     signingConfigs {
@@ -75,6 +81,14 @@ dependencies {
     debugImplementation(libs.compose.ui.tooling)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.glance.appwidget)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
+    implementation(libs.credentials)
+    implementation(libs.credentials.play)
+    implementation(libs.googleid)
+    implementation(libs.coroutines.play.services)
+    implementation(libs.zxing.core)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

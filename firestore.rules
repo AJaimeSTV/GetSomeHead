@@ -1,0 +1,30 @@
+// Reglas de seguridad de Firestore para Get Some Head.
+// Se pegan en la consola de Firebase: Firestore Database → Reglas.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function validLibrary(d) {
+      return d.name is string && d.name.size() > 0 && d.name.size() <= 40
+        && d.words is list && d.words.size() > 0 && d.words.size() <= 5000;
+    }
+
+    // Librerías de cada cuenta: solo las ve y cambia su dueño.
+    match /usuarios/{uid}/librerias/{libraryId} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && validLibrary(request.resource.data);
+    }
+
+    // Librerías compartidas: cualquiera con el código puede leerla (no listarlas todas).
+    // Para crear una hace falta estar identificado (aunque sea de forma anónima).
+    match /compartidas/{code} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if request.auth != null
+        && request.resource.data.by == request.auth.uid
+        && validLibrary(request.resource.data);
+      allow update, delete: if false;
+    }
+  }
+}

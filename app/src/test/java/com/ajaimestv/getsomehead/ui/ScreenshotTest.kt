@@ -1,7 +1,12 @@
 package com.ajaimestv.getsomehead.ui
 
 import androidx.compose.runtime.Composable
+import com.ajaimestv.getsomehead.MergeRequest
+import com.ajaimestv.getsomehead.ShareInfo
+import com.ajaimestv.getsomehead.cloud.CloudUser
 import com.ajaimestv.getsomehead.data.AppState
+import com.ajaimestv.getsomehead.ui.screens.MergeDialog
+import com.ajaimestv.getsomehead.ui.screens.ShareDialog
 import com.ajaimestv.getsomehead.data.DailyWord
 import com.ajaimestv.getsomehead.data.Library
 import com.ajaimestv.getsomehead.data.LibraryKind
@@ -50,6 +55,24 @@ class ScreenshotTest {
     @Test
     fun librerias() = shoot("librerias") {
         LibrariesScreen(state, Library("general", "General", LibraryKind.GENERAL), 14034, {}, {}, {}, {})
+    }
+
+    @Test
+    fun libreriasConSesion() = shoot("librerias-sesion") {
+        LibrariesScreen(
+            state, Library("general", "General", LibraryKind.GENERAL), 14034, {}, {}, {}, {},
+            user = CloudUser("u", "Alberto", "alberto@example.com"), cloudAvailable = true,
+        )
+    }
+
+    @Test
+    fun compartir() = shoot("compartir") {
+        ShareDialog(ShareInfo("Clásicos del grupo", "https://ajaimestv.github.io/GetSomeHead/l/?c=ABC234", "ABC-234")) {}
+    }
+
+    @Test
+    fun fusionar() = shoot("fusionar") {
+        MergeDialog(MergeRequest(CloudUser("u", "Alberto", null), emptyList(), listOf(clasicos, clasicos.copy(id = "d", name = "Navidad"))), {}, {})
     }
 
     @Test
