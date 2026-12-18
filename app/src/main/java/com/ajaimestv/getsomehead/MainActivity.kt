@@ -95,7 +95,7 @@ private fun App(pendingCode: String?, onCodeHandled: () -> Unit, vm: MainViewMod
     BackHandler(enabled = screen != "home") { back() }
 
     when {
-        screen == "home" -> HomeScreen(state, onOpenLibraries = { screen = "libraries" })
+        screen == "home" -> HomeScreen(state, onOpenLibraries = { screen = "libraries" }, onFillPastDays = vm::fillPastDaysForTesting)
         screen == "libraries" -> LibrariesScreen(
             state = state,
             general = vm.generalLibrary,

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,6 +26,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -46,6 +48,7 @@ import com.ajaimestv.getsomehead.data.AppState
 import com.ajaimestv.getsomehead.data.CalendarNav
 import com.ajaimestv.getsomehead.ui.theme.Inter
 import com.ajaimestv.getsomehead.ui.theme.Palette
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import kotlin.math.abs
@@ -76,29 +79,45 @@ fun FlippingCalendar(state: AppState, today: LocalDate, modifier: Modifier = Mod
         lastToday = today.toString()
     }
 
+    // Los gestos se instalan una sola vez, así que estas funciones leen siempre el estado
+    // del momento (día mostrado y hoy actuales), no el de cuando se dibujó la pantalla.
+    val currentToday by rememberUpdatedState(today)
+    var flipJob by remember { mutableStateOf<Job?>(null) }
+
     fun changeDay(delta: Long) {
-        if (flip != null) return
-        val target = CalendarNav.day(shown, delta, today) ?: return
-        flip = Flip(shown, target, forward = delta > 0)
+        val now = currentToday
+        val from = LocalDate.parse(shownText)
+        val target = CalendarNav.day(from, delta, now) ?: return
+        // Si aún se está pasando una hoja, se termina de golpe y empieza la siguiente.
+        flipJob?.cancel()
+        flip = Flip(from, target, forward = delta > 0)
         shownText = target.toString()
-        scope.launch {
-            progress.snapTo(0f)
-            progress.animateTo(1f, tween(durationMillis = 480, easing = FastOutSlowInEasing))
-            flip = null
+        flipJob = scope.launch {
+            try {
+                progress.snapTo(0f)
+                progress.animateTo(1f, tween(durationMillis = 480, easing = FastOutSlowInEasing))
+            } finally {
+                if (flipJob == coroutineContext[Job]) flip = null
+            }
         }
     }
 
     fun changeMonth(delta: Long) {
-        if (flip != null) return
-        val target = CalendarNav.month(shown, delta, today) ?: return
+        val from = LocalDate.parse(shownText)
+        val target = CalendarNav.month(from, delta, currentToday) ?: return
+        flipJob?.cancel()
+        flip = null
         monthDirection = if (delta > 0) 1 else -1
         shownText = target.toString()
     }
 
     fun goToday() {
-        if (flip != null) return
-        monthDirection = if (today.isAfter(shown)) 1 else -1
-        shownText = today.toString()
+        val from = LocalDate.parse(shownText)
+        val now = currentToday
+        flipJob?.cancel()
+        flip = null
+        monthDirection = if (now.isAfter(from)) 1 else -1
+        shownText = now.toString()
     }
 
     val swipeThreshold = with(LocalDensity.current) { 48.dp.toPx() }
@@ -107,6 +126,8 @@ fun FlippingCalendar(state: AppState, today: LocalDate, modifier: Modifier = Mod
         modifier
             .clip(RoundedCornerShape(20.dp))
             .background(Palette.Papel)
+            // Que el gesto de "atrás" de Android no se coma los deslizamientos laterales.
+            .systemGestureExclusion()
             .pointerInput(Unit) {
                 var dx = 0f
                 var dy = 0f

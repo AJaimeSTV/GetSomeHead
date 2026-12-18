@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
+import com.ajaimestv.getsomehead.data.DailyWord
 import com.ajaimestv.getsomehead.data.Library
 import com.ajaimestv.getsomehead.data.LibraryKind
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
@@ -13,6 +14,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
 import kotlinx.coroutines.tasks.await
 import java.security.SecureRandom
 
@@ -24,6 +26,7 @@ data class CloudUser(val uid: String, val name: String?, val email: String?)
  *
  * Estructura en Firestore:
  * - usuarios/{uid}/librerias/{id}: librerías de cada cuenta.
+ * - usuarios/{uid}/historial/{año}: la palabra de cada día de ese año (campo "dias").
  * - compartidas/{código}: copia de una librería compartida, la lee cualquiera con el enlace.
  */
 class Cloud(private val context: Context) {
@@ -110,6 +113,28 @@ class Cloud(private val context: Context) {
 
     suspend fun deleteAccountLibrary(uid: String, id: String) {
         userLibraries(uid).document(id).delete().await()
+    }
+
+    // ---- Historial de palabras de la cuenta ----
+
+    private fun historyDoc(uid: String, year: Int) =
+        db.collection("usuarios").document(uid).collection("historial").document(year.toString())
+
+    suspend fun fetchHistory(uid: String, year: Int): Map<String, DailyWord> {
+        val doc = historyDoc(uid, year).get().await()
+        @Suppress("UNCHECKED_CAST")
+        val days = doc.get("dias") as? Map<String, Map<String, Any?>> ?: return emptyMap()
+        return days.mapNotNull { (date, value) ->
+            val word = value["w"] as? String ?: return@mapNotNull null
+            date to DailyWord(date, word, value["l"] as? String ?: "", value["n"] as? String ?: "")
+        }.toMap()
+    }
+
+    /** Guarda los días (se añaden a los que ya hubiera en la cuenta). */
+    suspend fun saveHistory(uid: String, year: Int, days: Collection<DailyWord>) {
+        if (days.isEmpty()) return
+        val map = days.associate { it.date to mapOf("w" to it.word, "l" to it.libraryId, "n" to it.libraryName) }
+        historyDoc(uid, year).set(mapOf("dias" to map), SetOptions.merge()).await()
     }
 
     // ---- Compartir ----

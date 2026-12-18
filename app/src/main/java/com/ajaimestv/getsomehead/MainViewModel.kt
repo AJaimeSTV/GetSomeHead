@@ -70,14 +70,48 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Se llama al abrir la app o volver a ella: comprueba la palabra y programa el cambio de medianoche. */
     fun onAppVisible() {
-        viewModelScope.launch { repository.refresh() }
+        viewModelScope.launch {
+            repository.refresh()
+            syncHistory()
+        }
         midnightJob?.cancel()
         midnightJob = viewModelScope.launch {
             while (true) {
                 delay(WordOfTheDay.millisUntilNextMidnight() + 1_000)
                 repository.refresh()
+                syncHistory()
             }
         }
+    }
+
+    /**
+     * SOLO PARA PRUEBAS (pulsación larga en el título): pone palabra a todos los días
+     * de este año que no la tengan, y la guarda también en la cuenta si hay sesión.
+     */
+    fun fillPastDaysForTesting() {
+        viewModelScope.launch {
+            repository.fillPastDays()
+            syncHistory()
+            _message.value = "Listo: ya hay palabra en todos los días de este año."
+        }
+    }
+
+    /**
+     * Con sesión iniciada, junta el historial de palabras del móvil con el de la cuenta
+     * (manda la cuenta si un día está en los dos) y sube a la cuenta lo que le falte.
+     */
+    private suspend fun syncHistory() {
+        val uid = _user.value?.uid ?: return
+        val year = WordOfTheDay.todayInMadrid().year
+        runCatching {
+            val remote = cloud.fetchHistory(uid, year)
+            repository.mergeHistory(remote)
+            val local = repository.current()
+            val missing = (local.history.values + listOfNotNull(local.today))
+                .filter { it.date.startsWith("$year-") && remote[it.date]?.word != it.word }
+                .distinctBy { it.date }
+            cloud.saveHistory(uid, year, missing)
+        }.onFailure { Log.w(TAG, "No se pudo sincronizar el historial", it) }
     }
 
     fun onAppHidden() {
@@ -172,6 +206,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 .onFailure { Log.w(TAG, "No se pudo subir ${library.name}", it) }
         }
         _user.value = user
+        syncHistory()
         _message.value = "Sesión iniciada como ${user.name ?: user.email ?: "tu cuenta"}"
     }
 
@@ -179,6 +214,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         runCatching { cloud.fetchAccountLibraries(user.uid) }
             .onSuccess { remote -> repository.edit { AccountMerge.withRemote(it, user.uid, remote) } }
             .onFailure { Log.w(TAG, "No se pudieron traer las librerías de la cuenta", it) }
+        syncHistory()
     }
 
     fun signOut() {

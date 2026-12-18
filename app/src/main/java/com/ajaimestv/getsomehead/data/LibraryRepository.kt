@@ -53,6 +53,16 @@ class LibraryRepository private constructor(private val context: Context) {
         WordOfTheDay.ensureToday(state, today, library, wordsOf(library))
     }
 
+    /** SOLO PARA PRUEBAS: rellena con palabra los días de este año que no la tengan. */
+    suspend fun fillPastDays(today: LocalDate = WordOfTheDay.todayInMadrid()) = update { state ->
+        val library = libraryById(state, state.selectedLibraryId)
+            ?.takeIf { wordsOf(it).isNotEmpty() } ?: generalLibrary
+        WordOfTheDay.fillPastDays(state, today, library, wordsOf(library))
+    }
+
+    /** Junta el historial guardado en la cuenta con el del móvil. */
+    suspend fun mergeHistory(remote: Map<String, DailyWord>) = update { WordOfTheDay.mergeHistory(it, remote) }
+
     suspend fun selectLibrary(id: String) = update { it.copy(selectedLibraryId = id) }
 
     /**

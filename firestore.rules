@@ -16,6 +16,12 @@ service cloud.firestore {
         && validLibrary(request.resource.data);
     }
 
+    // Historial de palabras de cada cuenta (un documento por año): solo su dueño.
+    match /usuarios/{uid}/historial/{year} {
+      allow read, write: if request.auth != null && request.auth.uid == uid
+        && year.matches('^[0-9]{4}$');
+    }
+
     // Librerías compartidas: cualquiera con el código puede leerla (no listarlas todas).
     // Para crear una hace falta estar identificado (aunque sea de forma anónima).
     match /compartidas/{code} {
