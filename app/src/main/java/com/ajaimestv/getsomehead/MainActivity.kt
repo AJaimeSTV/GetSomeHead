@@ -105,7 +105,7 @@ private fun App(pendingCode: String?, onCodeHandled: () -> Unit, vm: MainViewMod
             onEdit = { id -> screen = "editor:$id" },
             onCreate = { screen = "editor:" },
             user = user,
-            cloudAvailable = vm.cloudAvailable,
+            cloudAvailable = vm.signInAvailable,
             onSignIn = { vm.signIn(context) },
             onSignOut = vm::signOut,
             onShare = vm::share,

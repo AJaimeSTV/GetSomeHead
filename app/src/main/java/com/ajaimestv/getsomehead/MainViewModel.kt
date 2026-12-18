@@ -36,6 +36,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val state: StateFlow<AppState> = repository.state
     val generalLibrary = repository.generalLibrary
     val cloudAvailable: Boolean = cloud.isConfigured
+    val signInAvailable: Boolean = cloud.canSignIn
 
     private val _generalCount = MutableStateFlow(0)
     val generalCount: StateFlow<Int> = _generalCount.asStateFlow()
@@ -122,7 +123,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     // ---- Login ----
 
     fun signIn(activityContext: Context) {
-        if (!cloud.isConfigured || _busy.value) return
+        if (!cloud.canSignIn || _busy.value) return
         viewModelScope.launch {
             _busy.value = true
             try {

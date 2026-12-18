@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "140554464616",
+    "project_id": "getsomehead",
+    "storage_bucket": "getsomehead.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:140554464616:android:75dbe44c3e6e4a67413add",
+        "android_client_info": {
+          "package_name": "com.ajaimestv.getsomehead"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAMY0xsBngmBX-HpWzag6m7tjKGTGhXi48"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

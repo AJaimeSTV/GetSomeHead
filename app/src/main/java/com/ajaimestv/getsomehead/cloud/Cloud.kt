@@ -31,6 +31,9 @@ class Cloud(private val context: Context) {
     /** ¿Está puesta la configuración de Firebase en esta versión de la app? */
     val isConfigured: Boolean get() = FirebaseApp.getApps(context).isNotEmpty()
 
+    /** ¿Está listo el login con Google? (hace falta el cliente OAuth en google-services.json) */
+    val canSignIn: Boolean get() = isConfigured && webClientIdRes() != 0
+
     private val auth get() = FirebaseAuth.getInstance()
     private val db get() = FirebaseFirestore.getInstance()
 
@@ -72,10 +75,13 @@ class Cloud(private val context: Context) {
 
     private fun webClientId(): String {
         // Lo genera el plugin de Google a partir de google-services.json.
-        val id = context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
+        val id = webClientIdRes()
         check(id != 0) { "Falta la configuración de Firebase" }
         return context.getString(id)
     }
+
+    private fun webClientIdRes(): Int =
+        context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
 
     // ---- Librerías de la cuenta ----
 
