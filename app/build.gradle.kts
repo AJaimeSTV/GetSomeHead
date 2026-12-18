@@ -19,6 +19,17 @@ android {
         versionName = "0.1.0"
     }
 
+    signingConfigs {
+        // Clave de pruebas guardada en el repo (no es secreta) para que todas las
+        // versiones, compiladas aquí o en GitHub, se puedan instalar unas encima de otras.
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
