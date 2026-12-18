@@ -15,11 +15,11 @@ import androidx.compose.ui.unit.dp
 import com.ajaimestv.getsomehead.data.AppState
 import com.ajaimestv.getsomehead.data.WordOfTheDay
 import com.ajaimestv.getsomehead.ui.components.AccentButton
-import com.ajaimestv.getsomehead.ui.components.CalendarCard
-import com.ajaimestv.getsomehead.ui.components.CalendarCardData
+import com.ajaimestv.getsomehead.ui.components.FlippingCalendar
 import com.ajaimestv.getsomehead.ui.components.Icons
 import com.ajaimestv.getsomehead.ui.components.Logo
 import com.ajaimestv.getsomehead.ui.theme.Palette
+import java.time.LocalDate
 
 /** Pantalla principal: título, hoja de calendario con la palabra del día y botón Librerías. */
 @Composable
@@ -35,9 +35,10 @@ fun HomeScreen(state: AppState, onOpenLibraries: () -> Unit) {
             Logo(width = maxWidth)
         }
         Spacer(Modifier.height(28.dp))
-        CalendarCard(
-            CalendarCardData.from(state.today, WordOfTheDay.todayInMadrid()),
-            Modifier.fillMaxWidth().weight(1f),
+        FlippingCalendar(
+            state = state,
+            today = state.today?.date?.let(LocalDate::parse) ?: WordOfTheDay.todayInMadrid(),
+            modifier = Modifier.fillMaxWidth().weight(1f),
         )
         Spacer(Modifier.height(14.dp))
         AccentButton("Librerías", onOpenLibraries, leading = { Icons.Books() })
