@@ -39,6 +39,17 @@ class WordOfTheDayTest {
     }
 
     @Test
+    fun `se guarda la palabra de cada dia`() {
+        var state = AppState()
+        state = WordOfTheDay.ensureToday(state, day1, lib, lib.words, Random(1))
+        val first = state.today!!
+        state = WordOfTheDay.ensureToday(state, day1.plusDays(1), lib, lib.words, Random(2))
+        assertEquals(first, state.wordOn("2026-12-18"))
+        assertEquals(state.today, state.wordOn("2026-12-19"))
+        assertEquals(null, state.wordOn("2026-12-20"))
+    }
+
+    @Test
     fun `palabras borradas de la libreria no cuentan como usadas`() {
         val state = AppState(usedWords = mapOf("mia" to listOf("melón", "botijo", "zapatilla")))
         val next = WordOfTheDay.ensureToday(state, day1, lib, lib.words, Random(3))

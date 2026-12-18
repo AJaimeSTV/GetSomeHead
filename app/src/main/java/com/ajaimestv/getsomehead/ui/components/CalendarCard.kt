@@ -47,6 +47,8 @@ data class CalendarCardData(
     val weekday: String,
     val word: String,
     val libraryName: String,
+    /** Texto en lugar de "de la librería X" (días futuros o sin palabra). */
+    val note: String? = null,
 ) {
     companion object {
         private val SPANISH: Locale = Locale.forLanguageTag("es-ES")
@@ -61,6 +63,19 @@ data class CalendarCardData(
                 libraryName = daily?.libraryName ?: "",
             )
         }
+
+        /** La hoja de un día cualquiera al pasar hojas: pasado, hoy o futuro. */
+        fun forDate(date: LocalDate, daily: DailyWord?, today: LocalDate): CalendarCardData {
+            val base = from(null, date)
+            return when {
+                daily != null -> base.copy(word = daily.word, libraryName = daily.libraryName)
+                date.isAfter(today) -> base.copy(word = "?", note = "Se descubre ese día a medianoche")
+                date == today -> base
+                else -> base.copy(word = "—", note = "Ese día no había palabra")
+            }
+        }
+
+        fun monthName(date: LocalDate): String = date.month.getDisplayName(DateTextStyle.FULL_STANDALONE, SPANISH)
     }
 }
 
@@ -72,25 +87,41 @@ fun CalendarCard(data: CalendarCardData, modifier: Modifier = Modifier) {
             .clip(RoundedCornerShape(20.dp))
             .background(Palette.Papel),
     ) {
-        // Franja roja con el mes
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .background(Palette.Acento)
-                .padding(vertical = 14.dp, horizontal = 20.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                data.month.uppercase(),
-                color = Palette.Blanco,
-                fontFamily = Inter,
-                fontWeight = FontWeight.Bold,
-                fontSize = 26.sp,
-                letterSpacing = 3.sp,
-                lineHeight = 26.sp,
-            )
-        }
-        Column(Modifier.weight(1f).padding(horizontal = 20.dp)) {
+        MonthBand { MonthText(data.month) }
+        CalendarPage(data, Modifier.weight(1f))
+    }
+}
+
+/** Franja roja de arriba. El contenido es el nombre del mes (se anima aparte al cambiar de mes). */
+@Composable
+fun MonthBand(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Box(
+        modifier
+            .fillMaxWidth()
+            .background(Palette.Acento)
+            .padding(vertical = 14.dp, horizontal = 20.dp),
+        contentAlignment = Alignment.Center,
+    ) { content() }
+}
+
+@Composable
+fun MonthText(month: String) {
+    Text(
+        month.uppercase(),
+        color = Palette.Blanco,
+        fontFamily = Inter,
+        fontWeight = FontWeight.Bold,
+        fontSize = 26.sp,
+        letterSpacing = 3.sp,
+        lineHeight = 26.sp,
+        maxLines = 1,
+    )
+}
+
+/** La hoja de un día (todo lo que hay debajo de la franja del mes). Fondo opaco para poder pasarla. */
+@Composable
+fun CalendarPage(data: CalendarCardData, modifier: Modifier = Modifier) {
+        Column(modifier.fillMaxWidth().background(Palette.Papel).padding(horizontal = 20.dp)) {
             // Número del día y día de la semana, con línea discontinua debajo
             Row(
                 Modifier
@@ -140,7 +171,16 @@ fun CalendarCard(data: CalendarCardData, modifier: Modifier = Modifier) {
                     softWrap = false,
                     autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = 140.sp, stepSize = 2.sp),
                 )
-                if (data.libraryName.isNotEmpty()) {
+                if (data.note != null) {
+                    Spacer(Modifier.height(16.dp))
+                    Text(
+                        data.note,
+                        color = Palette.TextoSuaveSobrePapel,
+                        fontFamily = Inter,
+                        fontSize = 18.sp,
+                        textAlign = TextAlign.Center,
+                    )
+                } else if (data.libraryName.isNotEmpty()) {
                     Spacer(Modifier.height(16.dp))
                     Text(
                         buildAnnotatedString {
@@ -158,7 +198,6 @@ fun CalendarCard(data: CalendarCardData, modifier: Modifier = Modifier) {
                 }
             }
         }
-    }
 }
 
 private val Color4A = androidx.compose.ui.graphics.Color(0xFF4A4A4A)

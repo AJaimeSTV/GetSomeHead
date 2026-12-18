@@ -40,6 +40,11 @@ data class AppState(
     val today: DailyWord? = null,
     /** Palabras que ya han salido, por librería, para no repetir hasta agotarla. */
     val usedWords: Map<String, List<String>> = emptyMap(),
-)
+    /** Palabra que salió cada día (fecha "2026-12-18" → palabra), para verla al pasar hojas. */
+    val history: Map<String, DailyWord> = emptyMap(),
+) {
+    /** La palabra de un día concreto, si la hubo. */
+    fun wordOn(date: String): DailyWord? = history[date] ?: today?.takeIf { it.date == date }
+}
 
 const val GENERAL_LIBRARY_ID = "general"

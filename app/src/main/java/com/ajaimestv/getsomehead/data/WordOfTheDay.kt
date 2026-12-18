@@ -50,9 +50,13 @@ object WordOfTheDay {
         }
 
         val word = available[random.nextInt(available.size)]
+        val daily = DailyWord(date, word, library.id, library.name)
+        // Se guarda también la de ayer (por si venía de una versión sin historial).
+        val previous = state.today?.let { mapOf(it.date to it) }.orEmpty()
         return state.copy(
-            today = DailyWord(date, word, library.id, library.name),
+            today = daily,
             usedWords = state.usedWords + (library.id to used + word),
+            history = previous + state.history + (date to daily),
         )
     }
 }

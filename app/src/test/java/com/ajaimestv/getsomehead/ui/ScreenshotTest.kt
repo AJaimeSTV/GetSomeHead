@@ -4,6 +4,19 @@ import androidx.compose.runtime.Composable
 import com.ajaimestv.getsomehead.MergeRequest
 import com.ajaimestv.getsomehead.ShareInfo
 import com.ajaimestv.getsomehead.cloud.CloudUser
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.ajaimestv.getsomehead.ui.components.CalendarCardData
+import com.ajaimestv.getsomehead.ui.components.CalendarPage
+import com.ajaimestv.getsomehead.ui.components.FlipPages
+import com.ajaimestv.getsomehead.ui.components.MonthBand
+import com.ajaimestv.getsomehead.ui.components.MonthText
+import com.ajaimestv.getsomehead.ui.theme.Palette
+import java.time.LocalDate
 import com.ajaimestv.getsomehead.data.AppState
 import com.ajaimestv.getsomehead.ui.screens.MergeDialog
 import com.ajaimestv.getsomehead.ui.screens.ShareDialog
@@ -50,6 +63,33 @@ class ScreenshotTest {
     @Test
     fun principalPalabraLarga() = shoot("principal-larga") {
         HomeScreen(state.copy(today = DailyWord("2026-12-21", "electrodoméstico", "c", "Clásicos del grupo"))) {}
+    }
+
+    private val hoy = CalendarCardData("diciembre", 18, "viernes", "pepino", "General")
+    private val manana = CalendarCardData.forDate(LocalDate.of(2026, 12, 19), null, LocalDate.of(2026, 12, 18))
+
+    @Test
+    fun pasarHojaAdelante() = shoot("hoja-adelante") {
+        Column(Modifier.fillMaxSize().background(Palette.Fondo).padding(20.dp)) {
+            MonthBand { MonthText("diciembre") }
+            FlipPages(hoy, manana, forward = true, progress = 0.35f, modifier = Modifier.weight(1f))
+        }
+    }
+
+    @Test
+    fun pasarHojaAtras() = shoot("hoja-atras") {
+        Column(Modifier.fillMaxSize().background(Palette.Fondo).padding(20.dp)) {
+            MonthBand { MonthText("diciembre") }
+            FlipPages(manana, hoy, forward = false, progress = 0.6f, modifier = Modifier.weight(1f))
+        }
+    }
+
+    @Test
+    fun diaFuturo() = shoot("dia-futuro") {
+        Column(Modifier.fillMaxSize().background(Palette.Fondo).padding(20.dp)) {
+            MonthBand { MonthText("diciembre") }
+            CalendarPage(manana, Modifier.weight(1f))
+        }
     }
 
     @Test
