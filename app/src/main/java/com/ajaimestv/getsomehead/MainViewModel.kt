@@ -12,6 +12,10 @@ import com.ajaimestv.getsomehead.cloud.ShareLinks
 import com.ajaimestv.getsomehead.cloud.SharedLibrary
 import com.ajaimestv.getsomehead.data.AccountMerge
 import com.ajaimestv.getsomehead.data.AppState
+import com.ajaimestv.getsomehead.data.Definition
+import com.ajaimestv.getsomehead.data.DefinitionRepository
+import com.ajaimestv.getsomehead.data.WordFrequency
+import com.ajaimestv.getsomehead.data.WordRarity
 import com.ajaimestv.getsomehead.data.Library
 import com.ajaimestv.getsomehead.data.LibraryRepository
 import com.ajaimestv.getsomehead.data.WordOfTheDay
@@ -24,6 +28,9 @@ import kotlinx.coroutines.launch
 
 /** Librería lista para compartir: su nombre y el enlace. */
 data class ShareInfo(val libraryName: String, val link: String, val code: String)
+
+/** La ventana de "¿qué significa?": cargando, con definición, o con error de conexión. */
+data class DefinitionUi(val word: String, val loading: Boolean = true, val definition: Definition? = null, val failed: Boolean = false)
 
 /** Lo que hay que preguntar al usuario tras iniciar sesión: qué librerías del móvil se suben. */
 data class MergeRequest(val user: CloudUser, val remote: List<Library>, val local: List<Library>)
@@ -60,10 +67,19 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val _incoming = MutableStateFlow<SharedLibrary?>(null)
     val incoming: StateFlow<SharedLibrary?> = _incoming.asStateFlow()
 
+    private val _rarity = MutableStateFlow<Map<String, WordRarity>>(emptyMap())
+    /** Tier, percentil y frecuencia de las palabras de la General. */
+    val rarity: StateFlow<Map<String, WordRarity>> = _rarity.asStateFlow()
+
+    private val definitions = DefinitionRepository.get(app)
+    private val _definition = MutableStateFlow<DefinitionUi?>(null)
+    val definition: StateFlow<DefinitionUi?> = _definition.asStateFlow()
+
     private var midnightJob: Job? = null
 
     init {
         viewModelScope.launch { _generalCount.value = repository.generalWordCount() }
+        viewModelScope.launch { _rarity.value = WordFrequency.load(app) }
         // Con sesión iniciada, se traen las librerías de la cuenta al abrir la app.
         _user.value?.let { user -> viewModelScope.launch { syncFromCloud(user) } }
     }
@@ -116,6 +132,36 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun onAppHidden() {
         midnightJob?.cancel()
+    }
+
+    // ---- Definiciones ----
+
+    fun showDefinition(word: String) {
+        _definition.value = DefinitionUi(word)
+        viewModelScope.launch {
+            _definition.value = runCatching { definitions.lookup(word) }
+                .fold(
+                    onSuccess = { DefinitionUi(word, loading = false, definition = it) },
+                    onFailure = {
+                        Log.w(TAG, "No se pudo buscar la definición", it)
+                        DefinitionUi(word, loading = false, failed = true)
+                    },
+                )
+                .takeIf { _definition.value?.word == word } ?: return@launch
+        }
+    }
+
+    fun saveOwnDefinition(text: String) {
+        val word = _definition.value?.word ?: return
+        if (text.isBlank()) return
+        viewModelScope.launch {
+            val saved = definitions.saveOwn(word, text)
+            _definition.value = DefinitionUi(word, loading = false, definition = saved)
+        }
+    }
+
+    fun dismissDefinition() {
+        _definition.value = null
     }
 
     fun dismissMessage() {

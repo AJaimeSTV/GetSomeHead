@@ -22,6 +22,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.ajaimestv.getsomehead.data.AppState
+import com.ajaimestv.getsomehead.data.WordRarity
 import com.ajaimestv.getsomehead.data.WordOfTheDay
 import com.ajaimestv.getsomehead.ui.components.AccentButton
 import com.ajaimestv.getsomehead.ui.components.FlippingCalendar
@@ -32,7 +33,13 @@ import java.time.LocalDate
 
 /** Pantalla principal: título, hoja de calendario con la palabra del día y botón Librerías. */
 @Composable
-fun HomeScreen(state: AppState, onOpenLibraries: () -> Unit, onFillPastDays: () -> Unit = {}) {
+fun HomeScreen(
+    state: AppState,
+    onOpenLibraries: () -> Unit,
+    onFillPastDays: () -> Unit = {},
+    rarity: Map<String, WordRarity> = emptyMap(),
+    onInfo: ((String) -> Unit)? = null,
+) {
     // Opción escondida para pruebas: mantener pulsado el título.
     var askFill by remember { mutableStateOf(false) }
     Column(
@@ -54,6 +61,8 @@ fun HomeScreen(state: AppState, onOpenLibraries: () -> Unit, onFillPastDays: () 
             state = state,
             today = state.today?.date?.let(LocalDate::parse) ?: WordOfTheDay.todayInMadrid(),
             modifier = Modifier.fillMaxWidth().weight(1f),
+            rarityOf = { rarity[it.lowercase()] },
+            onInfo = onInfo,
         )
         Spacer(Modifier.height(14.dp))
         AccentButton("Librerías", onOpenLibraries, leading = { Icons.Books() })

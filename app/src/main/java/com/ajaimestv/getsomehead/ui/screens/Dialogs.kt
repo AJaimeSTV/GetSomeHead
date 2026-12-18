@@ -35,7 +35,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ajaimestv.getsomehead.DefinitionUi
 import com.ajaimestv.getsomehead.MergeRequest
+import com.ajaimestv.getsomehead.data.DefinitionSource
+import androidx.compose.material3.CircularProgressIndicator
 import com.ajaimestv.getsomehead.ShareInfo
 import com.ajaimestv.getsomehead.cloud.SharedLibrary
 import com.ajaimestv.getsomehead.ui.components.AccentButton
@@ -190,6 +193,92 @@ fun EnterCodeDialog(onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
             TextButton(onClick = { onConfirm(code) }, enabled = code.isNotBlank()) { Text("Buscar", color = Palette.Acento) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar", color = Palette.Papel) } },
+        containerColor = Palette.Superficie,
+        titleContentColor = Palette.Papel,
+        textContentColor = Palette.TextoSuave,
+    )
+}
+
+/**
+ * "¿Qué significa?": la definición de Wikcionario, la que escribió el usuario,
+ * o un hueco para escribirla si no se encontró.
+ */
+@Composable
+fun DefinitionDialog(ui: DefinitionUi, onRetry: () -> Unit, onSaveOwn: (String) -> Unit, onDismiss: () -> Unit) {
+    val definition = ui.definition
+    var editing by rememberSaveable(ui.word) { mutableStateOf(false) }
+    var own by rememberSaveable(ui.word) { mutableStateOf("") }
+    val writing = definition?.source == DefinitionSource.NINGUNA || editing
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Cabeza de ${ui.word}", fontFamily = Anton, fontSize = 28.sp, lineHeight = 32.sp) },
+        text = {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                when {
+                    ui.loading -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        CircularProgressIndicator(color = Palette.Acento, modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
+                        Text("Buscando en Wikcionario…")
+                    }
+                    ui.failed -> Text("No se pudo buscar. Comprueba que tienes conexión a internet.", lineHeight = 20.sp)
+                    writing -> {
+                        if (!editing) Text("No hemos encontrado qué significa \"${ui.word}\". ¿La escribes tú?", lineHeight = 20.sp)
+                        OutlinedTextField(
+                            value = own,
+                            onValueChange = { own = it.take(500) },
+                            placeholder = { Text("Qué significa…") },
+                            minLines = 3,
+                            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = Palette.Acento,
+                                cursorColor = Palette.Acento,
+                                focusedTextColor = Palette.Papel,
+                                unfocusedTextColor = Palette.Papel,
+                            ),
+                        )
+                    }
+                    definition != null -> {
+                        definition.senses.forEachIndexed { i, sense ->
+                            Text(
+                                if (definition.senses.size > 1) "${i + 1}. $sense" else sense,
+                                color = Palette.Papel,
+                                fontSize = 16.sp,
+                                lineHeight = 22.sp,
+                            )
+                        }
+                        Text(
+                            if (definition.source == DefinitionSource.USUARIO) "Definición escrita por ti"
+                            else "Fuente: Wikcionario (CC BY-SA 4.0)",
+                            fontSize = 12.sp,
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            when {
+                ui.failed -> TextButton(onClick = onRetry) { Text("Reintentar", color = Palette.Acento) }
+                writing && !ui.loading -> TextButton(
+                    onClick = { editing = false; onSaveOwn(own) },
+                    enabled = own.isNotBlank(),
+                ) { Text("Guardar", color = Palette.Acento) }
+                else -> TextButton(onClick = onDismiss) { Text("Vale", color = Palette.Acento) }
+            }
+        },
+        dismissButton = {
+            when {
+                writing && !ui.loading -> TextButton(onClick = { if (editing) editing = false else onDismiss() }) {
+                    Text("Cancelar", color = Palette.Papel)
+                }
+                definition?.source == DefinitionSource.USUARIO -> TextButton(onClick = {
+                    own = definition.senses.firstOrNull().orEmpty()
+                    editing = true
+                }) { Text("Editar", color = Palette.Papel) }
+                else -> {}
+            }
+        },
         containerColor = Palette.Superficie,
         titleContentColor = Palette.Papel,
         textContentColor = Palette.TextoSuave,

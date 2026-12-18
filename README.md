@@ -50,4 +50,7 @@ Estructura del código (`app/src/main/java/com/ajaimestv/getsomehead/`):
 - Librería General: diccionario español de [FreeLing](https://github.com/TALP-UPC/FreeLing), del proyecto
   Spanish Resource Grammar del IULA (Universitat Pompeu Fabra), licencia LGPLLR. La lista filtrada se
   distribuye con la misma licencia (`app/src/main/assets/librerias/`).
+- Frecuencias de uso (tiers, percentil y veces por millón): [wordfreq](https://github.com/rspeer/wordfreq),
+  datos CC BY-SA 4.0 (`frecuencias.tsv`). Tiers con los cortes y colores de Warcraft Logs: Común, Poco común, Rara, Épica, Mítico, Legendario y «CR7 EL BICHO».
+- Definiciones: [Wikcionario](https://es.wiktionary.org) en español, CC BY-SA 4.0, pedidas al pulsar «?».
 - Tipografías Anton e Inter: SIL Open Font License 1.1 (`licencias/`).

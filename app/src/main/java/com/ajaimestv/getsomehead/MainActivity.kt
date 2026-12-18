@@ -14,6 +14,7 @@ import com.ajaimestv.getsomehead.ui.screens.EnterCodeDialog
 import com.ajaimestv.getsomehead.ui.screens.IncomingDialog
 import com.ajaimestv.getsomehead.ui.screens.MergeDialog
 import com.ajaimestv.getsomehead.ui.screens.MessageDialog
+import com.ajaimestv.getsomehead.ui.screens.DefinitionDialog
 import com.ajaimestv.getsomehead.ui.screens.ShareDialog
 import com.ajaimestv.getsomehead.ui.theme.Palette
 import androidx.activity.ComponentActivity
@@ -75,6 +76,8 @@ private fun App(pendingCode: String?, onCodeHandled: () -> Unit, vm: MainViewMod
     val mergeRequest by vm.mergeRequest.collectAsStateWithLifecycle()
     val shareInfo by vm.shareInfo.collectAsStateWithLifecycle()
     val incoming by vm.incoming.collectAsStateWithLifecycle()
+    val rarity by vm.rarity.collectAsStateWithLifecycle()
+    val definition by vm.definition.collectAsStateWithLifecycle()
     var screen by rememberSaveable { mutableStateOf("home") }
     var enteringCode by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
@@ -95,7 +98,13 @@ private fun App(pendingCode: String?, onCodeHandled: () -> Unit, vm: MainViewMod
     BackHandler(enabled = screen != "home") { back() }
 
     when {
-        screen == "home" -> HomeScreen(state, onOpenLibraries = { screen = "libraries" }, onFillPastDays = vm::fillPastDaysForTesting)
+        screen == "home" -> HomeScreen(
+            state,
+            onOpenLibraries = { screen = "libraries" },
+            onFillPastDays = vm::fillPastDaysForTesting,
+            rarity = rarity,
+            onInfo = vm::showDefinition,
+        )
         screen == "libraries" -> LibrariesScreen(
             state = state,
             general = vm.generalLibrary,
@@ -138,6 +147,7 @@ private fun App(pendingCode: String?, onCodeHandled: () -> Unit, vm: MainViewMod
             onDismiss = { enteringCode = false },
         )
     }
+    definition?.let { DefinitionDialog(it, onRetry = { vm.showDefinition(it.word) }, onSaveOwn = vm::saveOwnDefinition, onDismiss = vm::dismissDefinition) }
     message?.let { MessageDialog(it, vm::dismissMessage) }
     if (busy) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
