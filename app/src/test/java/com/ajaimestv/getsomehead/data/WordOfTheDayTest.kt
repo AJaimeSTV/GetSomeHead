@@ -70,4 +70,41 @@ class WordOfTheDayTest {
         assertEquals(listOf("melón", "botijo", "cabeza hueca"), parseWords(" Melón,botijo, ,  cabeza   hueca ,melón"))
         assertTrue(parseWords(" , ").isEmpty())
     }
+
+    @Test
+    fun `relleno de prueba pone palabra a cada dia del año hasta ayer`() {
+        val today = LocalDate.of(2026, 3, 14)
+        val big = Library("g", "General", LibraryKind.GENERAL, (1..500).map { "p$it" })
+        val start = WordOfTheDay.ensureToday(AppState(), today, big, big.words, Random(1))
+        val filled = WordOfTheDay.fillPastDays(start, today, big, big.words, Random(2))
+        var d = LocalDate.of(2026, 1, 1)
+        while (!d.isAfter(today)) {
+            assertTrue("falta $d", filled.wordOn(d.toString()) != null)
+            d = d.plusDays(1)
+        }
+        assertEquals(start.today, filled.today)
+        assertTrue(filled.wordOn("2025-12-31") == null)
+        // Sin repetidas: 73 días distintos.
+        val words = filled.history.values.map { it.word }
+        assertEquals(words.size, words.toSet().size)
+        assertEquals(73, filled.usedWords["g"]!!.size)
+    }
+
+    @Test
+    fun `al juntar con la cuenta manda la cuenta`() {
+        val local = AppState(
+            today = DailyWord("2026-03-14", "melón", "mia", "Mía"),
+            history = mapOf("2026-03-13" to DailyWord("2026-03-13", "botijo", "mia", "Mía")),
+        )
+        val remote = mapOf(
+            "2026-03-14" to DailyWord("2026-03-14", "pepino", "mia", "Mía"),
+            "2026-03-01" to DailyWord("2026-03-01", "chorlito", "mia", "Mía"),
+        )
+        val merged = WordOfTheDay.mergeHistory(local, remote)
+        assertEquals("pepino", merged.today!!.word)
+        assertEquals("pepino", merged.wordOn("2026-03-14")!!.word)
+        assertEquals("botijo", merged.wordOn("2026-03-13")!!.word)
+        assertEquals("chorlito", merged.wordOn("2026-03-01")!!.word)
+        assertTrue(merged.usedWords["mia"]!!.containsAll(listOf("pepino", "chorlito")))
+    }
 }

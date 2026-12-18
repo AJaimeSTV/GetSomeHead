@@ -57,11 +57,11 @@ class ScreenshotTest {
     }
 
     @Test
-    fun principal() = shoot("principal") { HomeScreen(state) {} }
+    fun principal() = shoot("principal") { HomeScreen(state, onOpenLibraries = {}) }
 
     @Test
     fun principalPalabraLarga() = shoot("principal-larga") {
-        HomeScreen(state.copy(today = DailyWord("2026-12-21", "electrodoméstico", "c", "Clásicos del grupo"))) {}
+        HomeScreen(state.copy(today = DailyWord("2026-12-21", "electrodoméstico", "c", "Clásicos del grupo")), onOpenLibraries = {})
     }
 
     private val hoy = CalendarCardData("diciembre", 18, "viernes", "pepino", "General")
