@@ -17,6 +17,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.res.ResourcesCompat
+import com.ajaimestv.getsomehead.R
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,10 +37,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -42,23 +46,31 @@ import com.ajaimestv.getsomehead.ui.theme.Inter
 import com.ajaimestv.getsomehead.ui.theme.Palette
 
 /**
- * Texto en Anton estirado para ocupar exactamente [width] (como en el diseño),
- * con la línea base pegada al borde de abajo.
+ * Texto en Anton estirado para que las letras ocupen exactamente [width] × [height]
+ * (de la parte de arriba de las mayúsculas a la de abajo), como en el diseño.
+ * Así GET/SOME y HEAD quedan alineadas arriba y abajo.
  */
 @Composable
 fun StretchedText(text: String, width: Dp, height: Dp, color: Color) {
-    val measurer = rememberTextMeasurer()
+    val context = LocalContext.current
+    val paint = remember(text, color) {
+        android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = ResourcesCompat.getFont(context, R.font.anton)
+            textSize = 200f
+            this.color = color.toArgb()
+        }
+    }
+    val bounds = remember(paint) { android.graphics.Rect().also { paint.getTextBounds(text, 0, text.length, it) } }
     Canvas(Modifier.size(width, height)) {
-        // Tamaño de letra de referencia: lo bastante grande como para que se vea nítido.
-        val layout = measurer.measure(
-            text,
-            TextStyle(fontFamily = Anton, fontSize = (size.height / density * 1.18f).sp, color = color),
-        )
-        val baseline = layout.firstBaseline
-        val sx = size.width / layout.size.width
-        val sy = size.height / baseline
-        scale(sx, sy, pivot = Offset.Zero) {
-            drawText(layout)
+        val sx = size.width / bounds.width()
+        val sy = size.height / bounds.height()
+        drawIntoCanvas { canvas ->
+            canvas.nativeCanvas.apply {
+                save()
+                scale(sx, sy)
+                drawText(text, -bounds.left.toFloat(), -bounds.top.toFloat(), paint)
+                restore()
+            }
         }
     }
 }
