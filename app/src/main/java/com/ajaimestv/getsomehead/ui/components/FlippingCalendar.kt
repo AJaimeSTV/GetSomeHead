@@ -43,6 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ajaimestv.getsomehead.data.AppState
+import com.ajaimestv.getsomehead.data.CalendarNav
 import com.ajaimestv.getsomehead.ui.theme.Inter
 import com.ajaimestv.getsomehead.ui.theme.Palette
 import kotlinx.coroutines.launch
@@ -57,7 +58,7 @@ private data class Flip(val from: LocalDate, val to: LocalDate, val forward: Boo
  * - Deslizar hacia arriba: día siguiente. Hacia abajo: día anterior (animación de pasar hoja).
  * - Deslizar a la izquierda: mes siguiente. A la derecha: mes anterior, mismo día
  *   (o el último del mes si ese día no existe). El nombre del mes sale y entra deslizándose.
- * - No se puede pasar de hoy: el futuro no se ve.
+ * - Solo se puede ver el año actual, del 1 de enero hasta hoy: ni el futuro ni años anteriores.
  */
 @Composable
 fun FlippingCalendar(state: AppState, today: LocalDate, modifier: Modifier = Modifier) {
@@ -71,14 +72,13 @@ fun FlippingCalendar(state: AppState, today: LocalDate, modifier: Modifier = Mod
     // Al cambiar de día a medianoche, si estabas viendo "hoy", pasa al nuevo hoy.
     var lastToday by rememberSaveable { mutableStateOf(today.toString()) }
     LaunchedEffect(today) {
-        if (shownText == lastToday) shownText = today.toString()
+        if (shownText == lastToday || !CalendarNav.inRange(shown, today)) shownText = today.toString()
         lastToday = today.toString()
     }
 
     fun changeDay(delta: Long) {
         if (flip != null) return
-        val target = shown.plusDays(delta)
-        if (target.isAfter(today)) return // No se puede ver el futuro.
+        val target = CalendarNav.day(shown, delta, today) ?: return
         flip = Flip(shown, target, forward = delta > 0)
         shownText = target.toString()
         scope.launch {
@@ -90,13 +90,7 @@ fun FlippingCalendar(state: AppState, today: LocalDate, modifier: Modifier = Mod
 
     fun changeMonth(delta: Long) {
         if (flip != null) return
-        // plusMonths ya ajusta al último día del mes si el día no existe (31 → 30, 28...).
-        var target = shown.plusMonths(delta)
-        // Hacia delante como mucho hasta hoy: si el mes es el actual, se queda en hoy.
-        if (target.isAfter(today)) {
-            if (shown.year == today.year && shown.month == today.month) return
-            target = today
-        }
+        val target = CalendarNav.month(shown, delta, today) ?: return
         monthDirection = if (delta > 0) 1 else -1
         shownText = target.toString()
     }
