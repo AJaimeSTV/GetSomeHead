@@ -1,0 +1,45 @@
+package com.ajaimestv.getsomehead.data
+
+import kotlinx.serialization.Serializable
+
+/** Tipos de librería. Las especiales (temáticas, de temporada) llegarán más adelante. */
+@Serializable
+enum class LibraryKind { GENERAL, PERSONAL, SPECIAL }
+
+/**
+ * Una librería de palabras.
+ *
+ * La General no guarda sus palabras aquí: se leen del archivo incluido en la app.
+ * [ownerUid] y [remoteId] se rellenarán cuando haya login y librerías en la nube.
+ */
+@Serializable
+data class Library(
+    val id: String,
+    val name: String,
+    val kind: LibraryKind,
+    val words: List<String> = emptyList(),
+    val ownerUid: String? = null,
+    val remoteId: String? = null,
+    val updatedAt: Long = 0L,
+)
+
+/** La palabra que le ha tocado al usuario un día concreto (fecha de Madrid, "2026-12-18"). */
+@Serializable
+data class DailyWord(
+    val date: String,
+    val word: String,
+    val libraryId: String,
+    val libraryName: String,
+)
+
+/** Todo lo que la app guarda en el móvil. */
+@Serializable
+data class AppState(
+    val selectedLibraryId: String = GENERAL_LIBRARY_ID,
+    val personalLibraries: List<Library> = emptyList(),
+    val today: DailyWord? = null,
+    /** Palabras que ya han salido, por librería, para no repetir hasta agotarla. */
+    val usedWords: Map<String, List<String>> = emptyMap(),
+)
+
+const val GENERAL_LIBRARY_ID = "general"

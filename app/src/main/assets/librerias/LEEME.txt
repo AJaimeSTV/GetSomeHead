@@ -1,0 +1,7 @@
+general.txt: 14.034 sustantivos comunes del español de uso actual.
+
+Origen: diccionario español de FreeLing (data/es/dictionary/entries/MM.nom),
+extraído del proyecto Spanish Resource Grammar del IULA, Universitat Pompeu Fabra.
+Licencia: Lesser General Public License For Linguistic Resources (LGPLLR).
+Esta lista es una versión filtrada (solo palabras de uso actual) y se
+distribuye con la misma licencia.
