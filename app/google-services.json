@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "140554464616",
+    "project_id": "getsomehead",
+    "storage_bucket": "getsomehead.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:140554464616:android:75dbe44c3e6e4a67413add",
+        "android_client_info": {
+          "package_name": "com.ajaimestv.getsomehead"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "140554464616-35na1aa835f7j84hjrkl3cacq7sjbbp8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.ajaimestv.getsomehead",
+            "certificate_hash": "bb1531e7bcecbe26b555ee2ad4ec3eb9b7965493"
+          }
+        },
+        {
+          "client_id": "140554464616-aujfp952svefhuu0eo2am1o53odmkg1m.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAMY0xsBngmBX-HpWzag6m7tjKGTGhXi48"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "140554464616-aujfp952svefhuu0eo2am1o53odmkg1m.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
