@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ajaimestv.getsomehead.data.AppState
 import com.ajaimestv.getsomehead.data.CalendarNav
+import com.ajaimestv.getsomehead.data.WordRarity
 import com.ajaimestv.getsomehead.ui.theme.Inter
 import com.ajaimestv.getsomehead.ui.theme.Palette
 import kotlinx.coroutines.Job
@@ -64,7 +65,17 @@ private data class Flip(val from: LocalDate, val to: LocalDate, val forward: Boo
  * - Solo se puede ver el año actual, del 1 de enero hasta hoy: ni el futuro ni años anteriores.
  */
 @Composable
-fun FlippingCalendar(state: AppState, today: LocalDate, modifier: Modifier = Modifier) {
+fun FlippingCalendar(
+    state: AppState,
+    today: LocalDate,
+    modifier: Modifier = Modifier,
+    rarityOf: (String) -> WordRarity? = { null },
+    onInfo: ((String) -> Unit)? = null,
+) {
+    fun dataFor(date: LocalDate): CalendarCardData {
+        val daily = state.wordOn(date.toString())
+        return CalendarCardData.forDate(date, daily, today).copy(rarity = daily?.let { rarityOf(it.word) })
+    }
     var shownText by rememberSaveable { mutableStateOf(today.toString()) }
     val shown = LocalDate.parse(shownText)
     var flip by remember { mutableStateOf<Flip?>(null) }
@@ -192,15 +203,16 @@ fun FlippingCalendar(state: AppState, today: LocalDate, modifier: Modifier = Mod
         val current = flip
         if (current != null) {
             FlipPages(
-                from = CalendarCardData.forDate(current.from, state.wordOn(current.from.toString()), today),
-                to = CalendarCardData.forDate(current.to, state.wordOn(current.to.toString()), today),
+                from = dataFor(current.from),
+                to = dataFor(current.to),
                 forward = current.forward,
                 progress = progress.value,
                 modifier = pageModifier,
             )
         } else {
             Crossfade(targetState = shown, animationSpec = tween(300), modifier = pageModifier, label = "dia") { date ->
-                CalendarPage(CalendarCardData.forDate(date, state.wordOn(date.toString()), today), Modifier.fillMaxSize())
+                val data = dataFor(date)
+                CalendarPage(data, Modifier.fillMaxSize(), onInfo = onInfo?.let { info -> { info(data.word) } })
             }
         }
     }

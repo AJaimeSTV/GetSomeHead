@@ -19,7 +19,13 @@ import java.time.LocalDate
 import com.ajaimestv.getsomehead.data.AppState
 import com.ajaimestv.getsomehead.ui.screens.MergeDialog
 import com.ajaimestv.getsomehead.ui.screens.ShareDialog
+import com.ajaimestv.getsomehead.DefinitionUi
 import com.ajaimestv.getsomehead.data.DailyWord
+import com.ajaimestv.getsomehead.data.Definition
+import com.ajaimestv.getsomehead.data.DefinitionSource
+import com.ajaimestv.getsomehead.data.Tier
+import com.ajaimestv.getsomehead.data.WordRarity
+import com.ajaimestv.getsomehead.ui.screens.DefinitionDialog
 import com.ajaimestv.getsomehead.data.Library
 import com.ajaimestv.getsomehead.data.LibraryKind
 import com.ajaimestv.getsomehead.ui.screens.HomeScreen
@@ -62,6 +68,46 @@ class ScreenshotTest {
     @Test
     fun principalPalabraLarga() = shoot("principal-larga") {
         HomeScreen(state.copy(today = DailyWord("2026-12-21", "electrodoméstico", "c", "Clásicos del grupo")), onOpenLibraries = {})
+    }
+
+    @Test
+    fun principalConTier() = shoot("principal-tier") {
+        HomeScreen(
+            state,
+            onOpenLibraries = {},
+            rarity = mapOf("pepino" to WordRarity(Tier.EPICA, 82, 2.5)),
+            onInfo = {},
+        )
+    }
+
+    @Test
+    fun principalLegendaria() = shoot("principal-artefacto") {
+        HomeScreen(
+            state,
+            onOpenLibraries = {},
+            rarity = mapOf("pepino" to WordRarity(Tier.ARTEFACTO, 100, 0.31)),
+            onInfo = {},
+        )
+    }
+
+    @Test
+    fun definicion() = shoot("definicion") {
+        DefinitionDialog(
+            DefinitionUi("pepino", loading = false, definition = Definition("pepino", listOf(
+                "Planta herbácea anual de la familia de las cucurbitáceas.",
+                "Fruto de la planta del pepino.",
+                "Cosa de poco o ningún valor.",
+            ), DefinitionSource.WIKCIONARIO)),
+            onRetry = {}, onSaveOwn = {}, onDismiss = {},
+        )
+    }
+
+    @Test
+    fun definicionNoEncontrada() = shoot("definicion-escribir") {
+        DefinitionDialog(
+            DefinitionUi("chorlibote", loading = false, definition = Definition("chorlibote", emptyList(), DefinitionSource.NINGUNA)),
+            onRetry = {}, onSaveOwn = {}, onDismiss = {},
+        )
     }
 
     private val hoy = CalendarCardData("diciembre", 18, "viernes", "pepino", "General")

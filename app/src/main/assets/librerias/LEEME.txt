@@ -5,3 +5,10 @@ extraído del proyecto Spanish Resource Grammar del IULA, Universitat Pompeu Fab
 Licencia: Lesser General Public License For Linguistic Resources (LGPLLR).
 Esta lista es una versión filtrada (solo palabras de uso actual) y se
 distribuye con la misma licencia.
+
+frecuencias.tsv: frecuencia de uso (escala Zipf) de cada palabra de general.txt,
+calculada con wordfreq (https://github.com/rspeer/wordfreq), datos con licencia
+CC BY-SA 4.0. Se usa para el tier, el percentil y las veces por millón.
+
+Las definiciones se buscan en Wikcionario en español (es.wiktionary.org),
+contenido con licencia CC BY-SA 4.0.
