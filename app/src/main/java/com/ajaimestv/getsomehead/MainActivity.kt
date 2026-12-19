@@ -33,6 +33,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ajaimestv.getsomehead.ui.screens.HomeScreen
 import com.ajaimestv.getsomehead.ui.screens.LibrariesScreen
 import com.ajaimestv.getsomehead.ui.screens.ThemesScreen
+import com.ajaimestv.getsomehead.ui.screens.ThemePreviewScreen
+import com.ajaimestv.getsomehead.data.Themes
+import com.ajaimestv.getsomehead.data.WordRarity
 import com.ajaimestv.getsomehead.ui.screens.LibraryEditorScreen
 import com.ajaimestv.getsomehead.ui.theme.GetSomeHeadTheme
 
@@ -79,6 +82,7 @@ private fun App(pendingCode: String?, onCodeHandled: () -> Unit, vm: MainViewMod
     val incoming by vm.incoming.collectAsStateWithLifecycle()
     val rarity by vm.rarity.collectAsStateWithLifecycle()
     val definition by vm.definition.collectAsStateWithLifecycle()
+    val themeSample by vm.themeSample.collectAsStateWithLifecycle()
     var screen by rememberSaveable { mutableStateOf("home") }
     val context = LocalContext.current
 
@@ -93,7 +97,11 @@ private fun App(pendingCode: String?, onCodeHandled: () -> Unit, vm: MainViewMod
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { vm.onAppHidden() }
 
     fun back() {
-        screen = if (screen.startsWith("editor:")) "libraries" else "home"
+        screen = when {
+            screen.startsWith("editor:") -> "libraries"
+            screen.startsWith("theme:") -> "themes"
+            else -> "home"
+        }
     }
     BackHandler(enabled = screen != "home") { back() }
 
@@ -111,7 +119,24 @@ private fun App(pendingCode: String?, onCodeHandled: () -> Unit, vm: MainViewMod
             selectedThemeId = state.selectedThemeId,
             onBack = ::back,
             onSelect = vm::selectTheme,
+            onPreview = { id -> vm.newThemeSample(); screen = "theme:$id" },
         )
+        screen.startsWith("theme:") -> {
+            val theme = Themes.byId(screen.removePrefix("theme:"))
+            if (theme == null) {
+                screen = "themes"
+            } else {
+                ThemePreviewScreen(
+                    theme = theme,
+                    sample = themeSample,
+                    rarity = themeSample?.let { WordRarity.of(it, rarity) },
+                    selected = state.selectedThemeId == theme.id,
+                    onBack = ::back,
+                    onAnotherWord = vm::newThemeSample,
+                    onUse = { vm.selectTheme(theme.id) },
+                )
+            }
+        }
         screen == "libraries" -> LibrariesScreen(
             state = state,
             general = vm.generalLibrary,

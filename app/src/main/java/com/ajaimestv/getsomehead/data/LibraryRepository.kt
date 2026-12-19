@@ -75,6 +75,14 @@ class LibraryRepository private constructor(private val context: Context) {
 
     suspend fun selectTheme(id: String) = update { it.copy(selectedThemeId = id) }
 
+    /** Una palabra al azar del cabezario elegido, para probar un tema (no cuenta como palabra del día). */
+    suspend fun sampleWord(today: LocalDate = WordOfTheDay.todayInMadrid()): DailyWord? {
+        val state = current()
+        val library = libraryById(state, state.selectedLibraryId) ?: generalLibrary
+        val word = wordsOf(library).randomOrNull() ?: return null
+        return DailyWord(today.toString(), word, library.id, library.name)
+    }
+
     /**
      * Crea una librería nueva o guarda los cambios de una existente.
      * Las nuevas pertenecen a [ownerUid] (la cuenta con sesión, o ninguna). Devuelve la librería guardada.

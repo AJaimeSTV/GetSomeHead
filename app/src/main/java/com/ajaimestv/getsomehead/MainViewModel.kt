@@ -1,5 +1,6 @@
 package com.ajaimestv.getsomehead
 
+import com.ajaimestv.getsomehead.data.DailyWord
 import com.ajaimestv.getsomehead.data.Themes
 import android.app.Application
 import android.content.Context
@@ -204,6 +205,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun selectLibrary(id: String) {
         viewModelScope.launch { repository.selectLibrary(id) }
+    }
+
+    private val _themeSample = MutableStateFlow<DailyWord?>(null)
+    /** Palabra al azar para la vista previa de un tema. */
+    val themeSample: StateFlow<DailyWord?> = _themeSample.asStateFlow()
+
+    fun newThemeSample() {
+        viewModelScope.launch { _themeSample.value = repository.sampleWord() }
     }
 
     fun selectTheme(id: String) {

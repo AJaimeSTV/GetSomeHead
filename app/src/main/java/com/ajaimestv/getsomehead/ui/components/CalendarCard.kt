@@ -148,7 +148,13 @@ fun MonthText(month: String) {
 
 /** La hoja de un día (todo lo que hay debajo de la franja del mes). Fondo opaco para poder pasarla. */
 @Composable
-fun CalendarPage(data: CalendarCardData, modifier: Modifier = Modifier, onInfo: (() -> Unit)? = null) {
+fun CalendarPage(
+    data: CalendarCardData,
+    modifier: Modifier = Modifier,
+    onInfo: (() -> Unit)? = null,
+    /** Algo que tapa la palabra (la hoja que se arranca al revelar), encima de todo lo de debajo de la fecha. */
+    cover: (@Composable () -> Unit)? = null,
+) {
     BoxWithConstraints(modifier.fillMaxWidth().background(Palette.Papel)) {
         // En hojas bajitas (móviles pequeños o letra grande del sistema) todo se reduce a la vez,
         // para que quepa; la palabra se queda con el hueco que sobre. 520 dp = hoja de un móvil normal.
@@ -189,8 +195,9 @@ fun CalendarPage(data: CalendarCardData, modifier: Modifier = Modifier, onInfo: 
                 )
             }
             // "cabeza de" + la palabra + librería y tier
+            Box(Modifier.fillMaxWidth().weight(2f)) {
             Column(
-                Modifier.fillMaxWidth().weight(2f).padding(top = 6.dp * k),
+                Modifier.fillMaxSize().padding(top = 6.dp * k),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
@@ -236,6 +243,8 @@ fun CalendarPage(data: CalendarCardData, modifier: Modifier = Modifier, onInfo: 
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
+            }
+            cover?.invoke()
             }
         }
         if (showInfo) {

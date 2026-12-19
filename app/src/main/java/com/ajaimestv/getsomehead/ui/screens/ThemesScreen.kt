@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,6 +46,7 @@ fun ThemesScreen(
     selectedThemeId: String,
     onBack: () -> Unit,
     onSelect: (String) -> Unit,
+    onPreview: (String) -> Unit = onSelect,
     groups: List<ThemeGroup> = Themes.groups,
 ) {
     Column(
@@ -65,7 +66,7 @@ fun ThemesScreen(
                     Spacer(Modifier.height(8.dp))
                     Text("TEMAS", color = Palette.Papel, fontFamily = Anton, fontSize = 64.sp, lineHeight = 64.sp)
                     Text(
-                        "Cambia el aspecto de la app. Cada cabezario temático trae sus propios temas.",
+                        "Cambia el aspecto de la app. Cada cabezario temático trae sus propios temas. Pulsa uno para probarlo.",
                         color = Palette.TextoSuave,
                         fontFamily = Inter,
                         fontSize = 17.sp,
@@ -86,7 +87,7 @@ fun ThemesScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         items(group.themes, key = { it.id }) { theme ->
-                            ThemeCard(theme, selected = theme.id == selectedThemeId, onSelect = { onSelect(theme.id) })
+                            ThemeCard(theme, selected = theme.id == selectedThemeId, onOpen = { onPreview(theme.id) })
                         }
                     }
                 }
@@ -96,12 +97,12 @@ fun ThemesScreen(
 }
 
 @Composable
-private fun ThemeCard(theme: AppTheme, selected: Boolean, onSelect: () -> Unit) {
+private fun ThemeCard(theme: AppTheme, selected: Boolean, onOpen: () -> Unit) {
     val shape = RoundedCornerShape(16.dp)
     Column(
         Modifier
             .width(124.dp)
-            .selectable(selected = selected, enabled = theme.ready, role = Role.RadioButton, onClick = onSelect),
+            .clickable(role = Role.Button, onClickLabel = "Ver el tema", onClick = onOpen),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(
