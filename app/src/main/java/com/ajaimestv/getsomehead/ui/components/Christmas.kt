@@ -61,13 +61,13 @@ private fun decorClock(): Long {
 
 /** Nieve cayendo despacio sobre el fondo (unos 28 copos). */
 @Composable
-fun SnowField(modifier: Modifier = Modifier) {
+fun SnowField(modifier: Modifier = Modifier, flakes: Int = 28, slowest: Int = 8) {
     val t = decorClock()
     Canvas(modifier.fillMaxSize()) {
         val sx = size.width / 390f
-        repeat(28) { i ->
+        repeat(flakes) { i ->
             val s = (2 + (i * 7) % 4) * density * 0.5f + 1f
-            val dur = (8 + (i * 3) % 7) * 1000f
+            val dur = (slowest + (i * 3) % (slowest - 1)) * 1000f
             val phase = (((t / dur) + ((i * 1.7f) % (dur / 1000f)) / (dur / 1000f)) % 1f)
             val y = -30f * density + (size.height + 60f * density) * phase
             val x = ((i * 53) % 390) * sx + 8f * density * sin(phase * PI.toFloat())
@@ -101,12 +101,13 @@ private fun sag(x: Float, width: Float): Float {
  * escaladas. [bulbs] = número de bombillas (0 = solo espumillón).
  */
 @Composable
-fun Tinsel(modifier: Modifier = Modifier, bulbs: Int = 10, animate: Boolean = true) {
-    val t = if (animate) decorClock() else 0L
-    Canvas(modifier) { drawTinsel(this, bulbs, t) }
+fun Tinsel(modifier: Modifier = Modifier, bulbs: Int = 10, animate: Boolean = true, lit: Boolean = true) {
+    val t = if (animate && lit) decorClock() else 0L
+    Canvas(modifier) { drawTinsel(this, bulbs, t, lit) }
 }
 
-fun drawTinsel(scope: DrawScope, bulbs: Int, timeMs: Long) = with(scope) {
+/** [lit] = false: bombillas apagadas (grises, sin brillo ni parpadeo). */
+fun drawTinsel(scope: DrawScope, bulbs: Int, timeMs: Long, lit: Boolean = true) = with(scope) {
     // En horizontal se estira a todo el ancho; el alto (bombillas, caída) no pasa del alto disponible.
     val kx = size.width / 354f
     val k = minOf(kx, size.height / 26f)
@@ -133,6 +134,10 @@ fun drawTinsel(scope: DrawScope, bulbs: Int, timeMs: Long) = with(scope) {
             0.4f + 0.6f * (0.5f + 0.5f * cos(p * 2 * PI.toFloat()))
         }
         drawRoundRect(Color(0xFF6B6B6B), Offset(x * kx - 3 * k, y * k), Size(6 * k, 5 * k), androidx.compose.ui.geometry.CornerRadius(k))
+        if (!lit) {
+            drawOval(Color(0xFF4E564F), Offset(x * kx - 5.5f * k, (y + 4) * k), Size(11 * k, 16 * k))
+            return@repeat
+        }
         drawOval(color.copy(alpha = 0.35f * glow), Offset(x * kx - 9 * k, (y + 2) * k), Size(18 * k, 22 * k))
         drawOval(color.copy(alpha = 0.6f + 0.4f * glow), Offset(x * kx - 5.5f * k, (y + 4) * k), Size(11 * k, 16 * k))
     }
@@ -274,6 +279,6 @@ fun DrawScope.drawCandyStripes() {
 
 /** El gorro, inclinado a la derecha. */
 @Composable
-fun HatBox(width: Dp, height: Dp, modifier: Modifier = Modifier) {
-    Canvas(modifier.size(width, height).rotate(18f)) { santaHat() }
+fun HatBox(width: Dp, height: Dp, modifier: Modifier = Modifier, angle: Float = 18f) {
+    Canvas(modifier.size(width, height).rotate(angle)) { santaHat() }
 }

@@ -143,9 +143,6 @@ fun CoverSheet(modifier: Modifier = Modifier) {
         modifier
             .fillMaxSize()
             .background(CoverPaper)
-            .drawBehind {
-                drawRect(Color.Black.copy(alpha = 0.08f), topLeft = Offset(0f, -4.dp.toPx()), size = Size(size.width, 4.dp.toPx()))
-            }
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,

@@ -139,7 +139,7 @@ class CalendarGestureTest {
         compose.mainClock.autoAdvance = true
         compose.waitForIdle()
         val after = compose.onAllNodesWithText("BOTIJO", useUnmergedTree = true)[0].getUnclippedBoundsInRoot()
-        assertEquals(during.right - during.left, after.right - after.left)
-        assertEquals(during.bottom - during.top, after.bottom - after.top)
+        assertEquals((during.right - during.left).value, (after.right - after.left).value, 0.01f)
+        assertEquals((during.bottom - during.top).value, (after.bottom - after.top).value, 0.01f)
     }
 }

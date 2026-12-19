@@ -69,7 +69,7 @@ class ScreenshotTest {
     )
 
     private val navidad = SpecialCatalog(
-        listOf(SpecialLibraryInfo("navidad", "Navideño", "navidad.txt")),
+        listOf(SpecialLibraryInfo("navidad", "Navideño", "navidad.txt", themeId = "navidad")),
         mapOf("navidad" to List(155) { "p$it" }),
     )
 
@@ -219,6 +219,14 @@ class ScreenshotTest {
     @Test
     fun librerias() = shoot("librerias") {
         LibrariesScreen(state, Library("general", "General", LibraryKind.GENERAL), 14034, navidad, {}, {}, {}, {})
+    }
+
+    @Test
+    fun libreriasNavidenoElegido() = shoot("librerias-navideno") {
+        LibrariesScreen(
+            state.copy(selectedLibraryId = "navidad"),
+            Library("general", "General", LibraryKind.GENERAL), 14034, navidad, {}, {}, {}, {},
+        )
     }
 
     @Test

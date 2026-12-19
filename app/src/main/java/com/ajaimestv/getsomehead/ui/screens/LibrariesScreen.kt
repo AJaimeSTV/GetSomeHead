@@ -1,5 +1,14 @@
 package com.ajaimestv.getsomehead.ui.screens
 
+import com.ajaimestv.getsomehead.ui.components.snowEdge
+import com.ajaimestv.getsomehead.ui.components.HatBox
+import com.ajaimestv.getsomehead.ui.components.Tinsel
+import com.ajaimestv.getsomehead.ui.components.SnowField
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -97,6 +106,15 @@ fun LibrariesScreen(
             // Cabezarios temáticos (en el futuro algunos serán de pago)
             items(specials.visible(), key = { it.id }) { special ->
                 val count = specials.words[special.id].orEmpty().size
+                if (special.themeId == "navidad") {
+                    ChristmasLibraryRow(
+                        name = special.name,
+                        detail = "Temático · ${numbers.format(count)} " + if (count == 1) "palabra" else "palabras",
+                        selected = state.selectedLibraryId == special.id,
+                        onSelect = { onSelect(special.id) },
+                    )
+                    return@items
+                }
                 LibraryRow(
                     name = special.name,
                     detail = "Temático · ${numbers.format(count)} " + if (count == 1) "palabra" else "palabras",
@@ -186,6 +204,50 @@ private fun LibraryRow(
                 background = if (selected) Palette.Tinta else Palette.Superficie,
             ) { Icons.Pencil() }
         }
+    }
+}
+
+/**
+ * Tarjeta del cabezario Navideño (diseño aprobado por Alberto, 19/12): espumillón arriba,
+ * nieve acumulada abajo y gorro. Sin elegir, luces apagadas y sin nieve; elegida, luces
+ * encendidas que parpadean y nieve cayendo dentro de la tarjeta.
+ */
+@Composable
+private fun ChristmasLibraryRow(name: String, detail: String, selected: Boolean, onSelect: () -> Unit) {
+    val shape = RoundedCornerShape(20.dp)
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(112.dp)
+            .clip(shape)
+            .background(if (selected) Color(0xFF1E5B3A) else Color(0xFF173F2A))
+            .border(BorderStroke(2.dp, if (selected) Color(0xFFF2C94C) else Color(0xFF235E3E)), shape)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect),
+    ) {
+        if (selected) SnowField(Modifier.matchParentSize(), flakes = 16, slowest = 4)
+        Tinsel(Modifier.fillMaxWidth().height(30.dp), bulbs = 9, lit = selected)
+        Row(
+            Modifier.fillMaxSize().padding(top = 26.dp, bottom = 10.dp, start = 18.dp, end = 18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Box(
+                Modifier
+                    .size(22.dp)
+                    .clip(CircleShape)
+                    .background(if (selected) Color(0xFFF5F1E8) else Color.Transparent)
+                    .border(2.5.dp, if (selected) Color(0xFFF2C94C) else Color(0xFFCFE3D6), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (selected) Box(Modifier.size(10.dp).clip(CircleShape).background(Color(0xFFC8102E)))
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(name, color = Color.White, fontFamily = Inter, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
+                Text(detail, color = Color(0xFFCFE3D6), fontFamily = Inter, fontSize = 14.sp)
+            }
+            HatBox(40.dp, 32.dp, angle = 14f)
+        }
+        Canvas(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(12.dp)) { snowEdge() }
     }
 }
 

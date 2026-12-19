@@ -146,7 +146,8 @@ fun MonthBand(modifier: Modifier = Modifier, content: @Composable BoxScope.() ->
             modifier
                 .fillMaxWidth()
                 .background(style.band)
-                .padding(vertical = 14.dp, horizontal = 20.dp),
+                // Mismo alto que la franja navideña (36 + texto + 14), con el mes centrado.
+                .padding(vertical = 25.dp, horizontal = 20.dp),
             contentAlignment = Alignment.Center,
         ) { content() }
         return
@@ -301,7 +302,7 @@ fun CalendarPage(
         // y es la única separación entre la fecha y la palabra.
         val lineY = (maxHeight - bottomGap) / 3
         Canvas(Modifier.fillMaxSize()) {
-            val y = lineY.toPx() - 1.dp.toPx()
+            val y = lineY.toPx() - 3.dp.toPx()
             drawLine(
                 Palette.Separador,
                 Offset(20.dp.toPx(), y),

@@ -62,11 +62,10 @@ object CardRenderer {
         val compact = h < 150 * dp
 
         // Franja roja con el mes
-        val bandH = if (theme.christmas) {
-            (h * if (compact) 0.33f else 0.24f).coerceIn(26 * dp, 64 * dp)
-        } else {
-            (h * if (compact) 0.22f else 0.13f).coerceIn(18 * dp, 56 * dp)
-        }
+        // Mismo alto en todos los temas (Alberto, 19/12: el Clásico igual que el navideño).
+        val bandH = (h * if (compact) 0.33f else 0.24f).coerceIn(26 * dp, 64 * dp)
+        // El mes del Clásico conserva su tamaño de letra de antes.
+        val classicMonthSize = (h * if (compact) 0.22f else 0.13f).coerceIn(18 * dp, 56 * dp) * 0.5f
         val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = theme.band.toArgb() }
         canvas.drawRect(0f, 0f, w, bandH, fill)
         val monthPaint = textPaint(interBold, Palette.Blanco.toArgb()).apply { letterSpacing = 0.12f }
@@ -82,7 +81,7 @@ object CardRenderer {
             val textTop = if (compact) tinselH else bandH * 0.56f
             drawFitted(canvas, data.month.uppercase(), monthPaint, w / 2, textTop, innerW, bandH - textTop - 5 * dp, (bandH - textTop) * 0.45f)
         } else {
-            drawFitted(canvas, data.month.uppercase(), monthPaint, w / 2, 0f, innerW, bandH, bandH * 0.5f)
+            drawFitted(canvas, data.month.uppercase(), monthPaint, w / 2, 0f, innerW, bandH, classicMonthSize)
         }
 
         var top = bandH
