@@ -214,7 +214,8 @@ fun FlippingCalendar(
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { MonthText(key.substringBefore(" ")) }
             }
             if (shown != today) {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+                // Encima de la franja, sin cambiar su alto (Alberto, 19/12).
+                Box(Modifier.matchParentSize(), contentAlignment = Alignment.CenterEnd) {
                     Box(
                         Modifier
                             .size(36.dp)
