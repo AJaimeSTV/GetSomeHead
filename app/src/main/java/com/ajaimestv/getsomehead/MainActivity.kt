@@ -69,6 +69,7 @@ class MainActivity : ComponentActivity() {
 private fun App(pendingCode: String?, onCodeHandled: () -> Unit, vm: MainViewModel = viewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
     val generalCount by vm.generalCount.collectAsStateWithLifecycle()
+    val specialCounts by vm.specialCounts.collectAsStateWithLifecycle()
     val user by vm.user.collectAsStateWithLifecycle()
     val busy by vm.busy.collectAsStateWithLifecycle()
     val message by vm.message.collectAsStateWithLifecycle()
@@ -108,6 +109,7 @@ private fun App(pendingCode: String?, onCodeHandled: () -> Unit, vm: MainViewMod
             state = state,
             general = vm.generalLibrary,
             generalCount = generalCount,
+            specialCounts = specialCounts,
             onBack = ::back,
             onSelect = vm::selectLibrary,
             onEdit = { id -> screen = "editor:$id" },

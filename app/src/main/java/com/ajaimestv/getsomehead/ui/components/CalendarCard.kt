@@ -308,10 +308,6 @@ internal fun fitFontSize(text: String, maxW: Float, maxH: Float, measure: (Float
 @Composable
 fun RarityLine(rarity: WordRarity, k: Float = 1f) {
     val color = Color(rarity.tier.color)
-    val glow = if (rarity.tier.animated) {
-        val t = rememberInfiniteTransition(label = "brillo")
-        t.animateFloat(0.35f, 1f, infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "brillo").value
-    } else if (rarity.tier.shines) 0.7f else 0f
     val textOnPill = if (color.luminance() > 0.45f) Palette.Tinta else Palette.Blanco
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp * k)) {
         Text(
@@ -323,10 +319,6 @@ fun RarityLine(rarity: WordRarity, k: Float = 1f) {
             lineHeight = 16.sp * k,
             letterSpacing = 1.sp,
             modifier = Modifier
-                .then(
-                    if (glow > 0f) Modifier.shadow(10.dp * glow, RoundedCornerShape(10.dp), ambientColor = color, spotColor = color)
-                    else Modifier,
-                )
                 .clip(RoundedCornerShape(10.dp))
                 .background(color)
                 .padding(horizontal = 8.dp * k, vertical = 3.dp * k),

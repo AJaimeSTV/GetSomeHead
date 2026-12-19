@@ -18,6 +18,7 @@ import com.ajaimestv.getsomehead.data.WordFrequency
 import com.ajaimestv.getsomehead.data.WordRarity
 import com.ajaimestv.getsomehead.data.Library
 import com.ajaimestv.getsomehead.data.LibraryRepository
+import com.ajaimestv.getsomehead.data.SpecialLibraries
 import com.ajaimestv.getsomehead.data.WordOfTheDay
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -44,6 +45,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val generalLibrary = repository.generalLibrary
     val cloudAvailable: Boolean = cloud.isConfigured
     val signInAvailable: Boolean = cloud.canSignIn
+
+    private val _specialCounts = MutableStateFlow<Map<String, Int>>(emptyMap())
+    /** Cuántas palabras tiene cada cabezario temático. */
+    val specialCounts: StateFlow<Map<String, Int>> = _specialCounts.asStateFlow()
 
     private val _generalCount = MutableStateFlow(0)
     val generalCount: StateFlow<Int> = _generalCount.asStateFlow()
@@ -79,6 +84,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         viewModelScope.launch { _generalCount.value = repository.generalWordCount() }
+        viewModelScope.launch {
+            _specialCounts.value = SpecialLibraries.all.associate { it.id to repository.specialWordCount(it.id) }
+        }
         viewModelScope.launch { _rarity.value = WordFrequency.load(app) }
         // Con sesión iniciada, se traen las librerías de la cuenta al abrir la app.
         _user.value?.let { user -> viewModelScope.launch { syncFromCloud(user) } }

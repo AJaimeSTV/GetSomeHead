@@ -30,7 +30,7 @@ object AccountMerge {
 
     /** Si la librería elegida ya no está, se vuelve a la General. Se olvida el historial de las que no están. */
     private fun cleanup(state: AppState): AppState {
-        val ids = state.personalLibraries.map { it.id }.toSet() + GENERAL_LIBRARY_ID
+        val ids = state.personalLibraries.map { it.id }.toSet() + GENERAL_LIBRARY_ID + SpecialLibraries.ids
         return state.copy(
             selectedLibraryId = state.selectedLibraryId.takeIf { it in ids } ?: GENERAL_LIBRARY_ID,
             usedWords = state.usedWords.filterKeys { it in ids },

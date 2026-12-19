@@ -2,7 +2,7 @@ package com.ajaimestv.getsomehead.data
 
 import kotlinx.serialization.Serializable
 
-/** Tipos de librería. Las especiales (temáticas, de temporada) llegarán más adelante. */
+/** Tipos de cabezario: el General, los tuyos y los temáticos que vienen con la app (SpecialLibraries). */
 @Serializable
 enum class LibraryKind { GENERAL, PERSONAL, SPECIAL }
 

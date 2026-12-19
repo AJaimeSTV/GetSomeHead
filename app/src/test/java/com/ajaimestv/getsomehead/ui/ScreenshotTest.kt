@@ -131,13 +131,13 @@ class ScreenshotTest {
 
     @Test
     fun librerias() = shoot("librerias") {
-        LibrariesScreen(state, Library("general", "General", LibraryKind.GENERAL), 14034, {}, {}, {}, {})
+        LibrariesScreen(state, Library("general", "General", LibraryKind.GENERAL), 14034, mapOf("navidad" to 155), {}, {}, {}, {})
     }
 
     @Test
     fun libreriasConSesion() = shoot("librerias-sesion") {
         LibrariesScreen(
-            state, Library("general", "General", LibraryKind.GENERAL), 14034, {}, {}, {}, {},
+            state, Library("general", "General", LibraryKind.GENERAL), 14034, mapOf("navidad" to 155), {}, {}, {}, {},
             user = CloudUser("u", "Alberto", "alberto@example.com"), cloudAvailable = true,
         )
     }

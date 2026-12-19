@@ -111,11 +111,32 @@ class LibraryRepository private constructor(private val context: Context) {
         )
     }
 
-    private fun libraryById(state: AppState, id: String): Library? =
-        if (id == GENERAL_LIBRARY_ID) generalLibrary else state.personalLibraries.find { it.id == id }
+    private fun libraryById(state: AppState, id: String): Library? = when {
+        id == GENERAL_LIBRARY_ID -> generalLibrary
+        else -> SpecialLibraries.byId(id)?.takeIf(SpecialLibraries::isUnlocked)?.library
+            ?: state.personalLibraries.find { it.id == id }
+    }
 
-    private suspend fun wordsOf(library: Library): List<String> =
-        if (library.kind == LibraryKind.GENERAL) loadGeneralWords() else library.words
+    private suspend fun wordsOf(library: Library): List<String> = when (library.kind) {
+        LibraryKind.GENERAL -> loadGeneralWords()
+        LibraryKind.SPECIAL -> SpecialLibraries.byId(library.id)?.let { loadAssetWords(it.asset) }.orEmpty()
+        LibraryKind.PERSONAL -> library.words
+    }
+
+    private val assetWords = mutableMapOf<String, List<String>>()
+
+    /** Palabras de un cabezario temático (archivo dentro de la app). */
+    suspend fun specialWordCount(id: String): Int =
+        SpecialLibraries.byId(id)?.let { loadAssetWords(it.asset).size } ?: 0
+
+    private suspend fun loadAssetWords(asset: String): List<String> {
+        assetWords[asset]?.let { return it }
+        return withContext(Dispatchers.IO) {
+            context.assets.open(asset).bufferedReader().useLines { lines ->
+                lines.map { it.trim().lowercase() }.filter { it.isNotEmpty() }.distinct().toList()
+            }
+        }.also { assetWords[asset] = it }
+    }
 
     private suspend fun update(change: suspend (AppState) -> AppState) {
         var changed = false
