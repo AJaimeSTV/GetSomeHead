@@ -21,8 +21,8 @@ android {
         applicationId = "com.ajaimestv.getsomehead"
         minSdk = 26
         targetSdk = 36
-        versionCode = 11
-        versionName = "0.7.0"
+        versionCode = 12
+        versionName = "0.8.0"
     }
 
     signingConfigs {
@@ -65,6 +65,13 @@ android {
 kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
+}
+
+// Los cabezarios temáticos viven en contenido/tematicos (se editan en GitHub). La APK lleva una copia.
+androidComponents {
+    onVariants { variant ->
+        variant.sources.assets?.addStaticSourceDirectory("../contenido")
     }
 }
 

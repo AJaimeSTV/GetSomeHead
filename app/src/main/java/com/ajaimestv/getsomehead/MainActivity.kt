@@ -1,5 +1,8 @@
 package com.ajaimestv.getsomehead
 
+import com.ajaimestv.getsomehead.ui.theme.ThemeStyles
+import com.ajaimestv.getsomehead.ui.theme.LocalThemeStyle
+import androidx.compose.runtime.CompositionLocalProvider
 import android.content.Intent
 import android.os.Bundle
 import androidx.compose.foundation.layout.Box
@@ -32,6 +35,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ajaimestv.getsomehead.ui.screens.HomeScreen
 import com.ajaimestv.getsomehead.ui.screens.LibrariesScreen
+import com.ajaimestv.getsomehead.ui.screens.ThemesScreen
+import com.ajaimestv.getsomehead.ui.screens.ThemePreviewScreen
+import com.ajaimestv.getsomehead.data.Themes
+import com.ajaimestv.getsomehead.data.WordRarity
 import com.ajaimestv.getsomehead.ui.screens.LibraryEditorScreen
 import com.ajaimestv.getsomehead.ui.theme.GetSomeHeadTheme
 
@@ -69,6 +76,7 @@ class MainActivity : ComponentActivity() {
 private fun App(pendingCode: String?, onCodeHandled: () -> Unit, vm: MainViewModel = viewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
     val generalCount by vm.generalCount.collectAsStateWithLifecycle()
+    val specials by vm.specials.collectAsStateWithLifecycle()
     val user by vm.user.collectAsStateWithLifecycle()
     val busy by vm.busy.collectAsStateWithLifecycle()
     val message by vm.message.collectAsStateWithLifecycle()
@@ -77,6 +85,7 @@ private fun App(pendingCode: String?, onCodeHandled: () -> Unit, vm: MainViewMod
     val incoming by vm.incoming.collectAsStateWithLifecycle()
     val rarity by vm.rarity.collectAsStateWithLifecycle()
     val definition by vm.definition.collectAsStateWithLifecycle()
+    val themeSample by vm.themeSample.collectAsStateWithLifecycle()
     var screen by rememberSaveable { mutableStateOf("home") }
     val context = LocalContext.current
 
@@ -91,23 +100,55 @@ private fun App(pendingCode: String?, onCodeHandled: () -> Unit, vm: MainViewMod
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { vm.onAppHidden() }
 
     fun back() {
-        screen = if (screen.startsWith("editor:")) "libraries" else "home"
+        screen = when {
+            screen.startsWith("editor:") -> "libraries"
+            screen.startsWith("theme:") -> "themes"
+            else -> "home"
+        }
     }
     BackHandler(enabled = screen != "home") { back() }
 
+    CompositionLocalProvider(LocalThemeStyle provides ThemeStyles.of(state.selectedThemeId)) {
     when {
         screen == "home" -> HomeScreen(
             state,
             onOpenLibraries = { screen = "libraries" },
+            onOpenThemes = { screen = "themes" },
+            onRevealed = { vm.markRevealed(it) },
+            onCover = vm::coverForTesting,
+            onReplaceWord = vm::replaceWordForTesting,
             onFillPastDays = vm::fillPastDaysForTesting,
             onClearHistory = vm::clearHistoryForTesting,
             rarity = rarity,
             onInfo = vm::showDefinition,
         )
+        screen == "themes" -> ThemesScreen(
+            selectedThemeId = state.selectedThemeId,
+            onBack = ::back,
+            onSelect = vm::selectTheme,
+            onPreview = { id -> vm.newThemeSample(); screen = "theme:$id" },
+        )
+        screen.startsWith("theme:") -> {
+            val theme = Themes.byId(screen.removePrefix("theme:"))
+            if (theme == null) {
+                screen = "themes"
+            } else {
+                ThemePreviewScreen(
+                    theme = theme,
+                    sample = themeSample,
+                    rarity = themeSample?.let { WordRarity.of(it, rarity) },
+                    selected = state.selectedThemeId == theme.id,
+                    onBack = ::back,
+                    onAnotherWord = vm::newThemeSample,
+                    onUse = { vm.selectTheme(theme.id) },
+                )
+            }
+        }
         screen == "libraries" -> LibrariesScreen(
             state = state,
             general = vm.generalLibrary,
             generalCount = generalCount,
+            specials = specials,
             onBack = ::back,
             onSelect = vm::selectLibrary,
             onEdit = { id -> screen = "editor:$id" },
@@ -134,6 +175,7 @@ private fun App(pendingCode: String?, onCodeHandled: () -> Unit, vm: MainViewMod
                 },
             )
         }
+    }
     }
 
     mergeRequest?.let { MergeDialog(it, vm::confirmMerge, vm::cancelMerge) }

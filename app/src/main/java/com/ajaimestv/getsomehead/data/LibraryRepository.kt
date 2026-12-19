@@ -46,7 +46,12 @@ class LibraryRepository private constructor(private val context: Context) {
     suspend fun generalWordCount(): Int = loadGeneralWords().size
 
     /** Carga el estado guardado y se asegura de que haya palabra para hoy. */
-    suspend fun refresh(today: LocalDate = WordOfTheDay.todayInMadrid()) = update { state ->
+    suspend fun refresh(today: LocalDate = WordOfTheDay.todayInMadrid()) {
+        SpecialLibraries.ensureLoaded(context)
+        refreshLoaded(today)
+    }
+
+    private suspend fun refreshLoaded(today: LocalDate) = update { state ->
         // Si la librería elegida ya no existe o está vacía, se usa la General.
         val library = libraryById(state, state.selectedLibraryId)
             ?.takeIf { wordsOf(it).isNotEmpty() } ?: generalLibrary
@@ -61,12 +66,48 @@ class LibraryRepository private constructor(private val context: Context) {
     }
 
     /** SOLO PARA PRUEBAS: olvida todas las palabras salidas (historial, hoy y usadas). */
-    suspend fun clearHistory() = update { it.copy(today = null, history = emptyMap(), usedWords = emptyMap()) }
+    suspend fun clearHistory() = update { it.copy(today = null, history = emptyMap(), usedWords = emptyMap(), revealedDate = null) }
+
+    suspend fun markRevealed(date: String) = update {
+        if (it.today?.date == date) it.copy(revealedDate = date, coveredDates = it.coveredDates - date)
+        else it.copy(coveredDates = it.coveredDates - date)
+    }
+
+    /** Prueba: vuelve a tapar la palabra de un día sin cambiarla. */
+    suspend fun cover(date: String) = update {
+        if (it.today?.date == date) it.copy(revealedDate = null) else it.copy(coveredDates = (it.coveredDates + date).distinct())
+    }
+
+    /** Prueba: cambia la palabra de un día por [word] (mismo cabezario). */
+    suspend fun replaceWord(date: String, word: String) = update { state ->
+        val old = state.wordOn(date) ?: return@update state
+        val new = old.copy(word = word)
+        state.copy(
+            today = if (state.today?.date == date) new else state.today,
+            history = if (state.history.containsKey(date)) state.history + (date to new) else state.history,
+        )
+    }
+
+    /** Palabras de un cabezario (para las pruebas de rareza). */
+    suspend fun wordsOfLibrary(id: String): List<String> {
+        val state = current()
+        return wordsOf(libraryById(state, id) ?: generalLibrary)
+    }
 
     /** Junta el historial guardado en la cuenta con el del móvil. */
     suspend fun mergeHistory(remote: Map<String, DailyWord>) = update { WordOfTheDay.mergeHistory(it, remote) }
 
     suspend fun selectLibrary(id: String) = update { it.copy(selectedLibraryId = id) }
+
+    suspend fun selectTheme(id: String) = update { it.copy(selectedThemeId = id) }
+
+    /** Una palabra al azar del cabezario elegido, para probar un tema (no cuenta como palabra del día). */
+    suspend fun sampleWord(today: LocalDate = WordOfTheDay.todayInMadrid()): DailyWord? {
+        val state = current()
+        val library = libraryById(state, state.selectedLibraryId) ?: generalLibrary
+        val word = wordsOf(library).randomOrNull() ?: return null
+        return DailyWord(today.toString(), word, library.id, library.name)
+    }
 
     /**
      * Crea una librería nueva o guarda los cambios de una existente.
@@ -111,11 +152,17 @@ class LibraryRepository private constructor(private val context: Context) {
         )
     }
 
-    private fun libraryById(state: AppState, id: String): Library? =
-        if (id == GENERAL_LIBRARY_ID) generalLibrary else state.personalLibraries.find { it.id == id }
+    private fun libraryById(state: AppState, id: String): Library? = when {
+        id == GENERAL_LIBRARY_ID -> generalLibrary
+        else -> SpecialLibraries.byId(id)?.takeIf(SpecialLibraries::isUnlocked)?.library
+            ?: state.personalLibraries.find { it.id == id }
+    }
 
-    private suspend fun wordsOf(library: Library): List<String> =
-        if (library.kind == LibraryKind.GENERAL) loadGeneralWords() else library.words
+    private suspend fun wordsOf(library: Library): List<String> = when (library.kind) {
+        LibraryKind.GENERAL -> loadGeneralWords()
+        LibraryKind.SPECIAL -> SpecialLibraries.wordsOf(library.id)
+        LibraryKind.PERSONAL -> library.words
+    }
 
     private suspend fun update(change: suspend (AppState) -> AppState) {
         var changed = false

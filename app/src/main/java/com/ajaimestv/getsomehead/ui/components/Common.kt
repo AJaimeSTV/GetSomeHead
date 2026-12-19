@@ -1,5 +1,7 @@
 package com.ajaimestv.getsomehead.ui.components
 
+import androidx.compose.foundation.layout.offset
+import com.ajaimestv.getsomehead.ui.theme.LocalThemeStyle
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -89,7 +91,17 @@ fun Logo(width: Dp, modifier: Modifier = Modifier) {
             StretchedText("GET", 113.dp * k, 46.dp * k, Palette.Papel)
             StretchedText("SOME", 113.dp * k, 46.dp * k, Palette.Papel)
         }
-        StretchedText("HEAD", 225.dp * k, 100.dp * k, Palette.Acento)
+        val style = LocalThemeStyle.current
+        Box {
+            StretchedText("HEAD", 225.dp * k, 100.dp * k, style.head)
+            // Blanca Navidad: gorro de Papá Noel sobre la A, inclinado a la derecha.
+            if (style.christmas) {
+                HatBox(
+                    68.dp * k, 54.dp * k,
+                    Modifier.offset(x = 118.dp * k, y = (-34).dp * k),
+                )
+            }
+        }
     }
 }
 
@@ -158,6 +170,16 @@ object Icons {
     fun Books(color: Color = Palette.Blanco, size: Dp = 22.dp) = LineIcon(size, color, 2.2f) {
         moveTo(4f, 5f); lineTo(10f, 5f); lineTo(10f, 19f); lineTo(4f, 19f); close()
         moveTo(14f, 5f); lineTo(20f, 5f); lineTo(20f, 19f); lineTo(14f, 19f); close()
+    }
+
+    @Composable
+    fun Sparkle(color: Color = Palette.Blanco, size: Dp = 22.dp) = LineIcon(size, color, 2.2f) {
+        moveTo(12f, 3f)
+        cubicTo(12.8f, 8.5f, 15.5f, 11.2f, 21f, 12f)
+        cubicTo(15.5f, 12.8f, 12.8f, 15.5f, 12f, 21f)
+        cubicTo(11.2f, 15.5f, 8.5f, 12.8f, 3f, 12f)
+        cubicTo(8.5f, 11.2f, 11.2f, 8.5f, 12f, 3f)
+        close()
     }
 
     @Composable

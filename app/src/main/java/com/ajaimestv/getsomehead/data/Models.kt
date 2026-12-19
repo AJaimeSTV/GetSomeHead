@@ -2,7 +2,7 @@ package com.ajaimestv.getsomehead.data
 
 import kotlinx.serialization.Serializable
 
-/** Tipos de librería. Las especiales (temáticas, de temporada) llegarán más adelante. */
+/** Tipos de cabezario: el General, los tuyos y los temáticos (SpecialLibraries, editables en contenido/tematicos). */
 @Serializable
 enum class LibraryKind { GENERAL, PERSONAL, SPECIAL }
 
@@ -42,7 +42,16 @@ data class AppState(
     val usedWords: Map<String, List<String>> = emptyMap(),
     /** Palabra que salió cada día (fecha "2026-12-18" → palabra), para verla al pasar hojas. */
     val history: Map<String, DailyWord> = emptyMap(),
+    /** Tema (aspecto) elegido. */
+    val selectedThemeId: String = Themes.DEFAULT_ID,
+    /** Último día en que se arrancó la hoja (la palabra de hoy se ve sin tapar si es hoy). */
+    val revealedDate: String? = null,
+    /** Opción de prueba: días pasados que se han vuelto a tapar. */
+    val coveredDates: List<String> = emptyList(),
 ) {
+    /** La palabra de hoy sigue tapada hasta que se arranca la hoja (primera vez que se abre la app cada día). */
+    val todayHidden: Boolean get() = today != null && revealedDate != today.date
+
     /** La palabra de un día concreto, si la hubo. */
     fun wordOn(date: String): DailyWord? = history[date] ?: today?.takeIf { it.date == date }
 }

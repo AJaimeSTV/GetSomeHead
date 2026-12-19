@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.sp
 import com.ajaimestv.getsomehead.cloud.CloudUser
 import com.ajaimestv.getsomehead.data.AppState
 import com.ajaimestv.getsomehead.data.Library
+import com.ajaimestv.getsomehead.data.SpecialCatalog
 import com.ajaimestv.getsomehead.ui.components.AccentButton
 import com.ajaimestv.getsomehead.ui.components.Icons
 import com.ajaimestv.getsomehead.ui.components.RoundIconButton
@@ -47,6 +48,7 @@ fun LibrariesScreen(
     state: AppState,
     general: Library,
     generalCount: Int,
+    specials: SpecialCatalog = SpecialCatalog(emptyList(), emptyMap()),
     onBack: () -> Unit,
     onSelect: (String) -> Unit,
     onEdit: (String) -> Unit,
@@ -90,6 +92,16 @@ fun LibrariesScreen(
                     detail = "${numbers.format(generalCount)} sustantivos",
                     selected = state.selectedLibraryId == general.id,
                     onSelect = { onSelect(general.id) },
+                )
+            }
+            // Cabezarios temáticos (en el futuro algunos serán de pago)
+            items(specials.visible(), key = { it.id }) { special ->
+                val count = specials.words[special.id].orEmpty().size
+                LibraryRow(
+                    name = special.name,
+                    detail = "Temático · ${numbers.format(count)} " + if (count == 1) "palabra" else "palabras",
+                    selected = state.selectedLibraryId == special.id,
+                    onSelect = { onSelect(special.id) },
                 )
             }
             items(state.personalLibraries, key = { it.id }) { library ->

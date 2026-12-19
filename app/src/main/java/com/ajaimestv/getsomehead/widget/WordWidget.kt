@@ -1,5 +1,7 @@
 package com.ajaimestv.getsomehead.widget
 
+import com.ajaimestv.getsomehead.ui.theme.ThemeStyles
+import com.ajaimestv.getsomehead.data.WordRarity
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -38,17 +40,23 @@ class WordWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val repository = LibraryRepository.get(context)
         repository.refresh()
-        val today = repository.state.value.today
-        val rarity = today?.let { WordFrequency.load(context)[it.word.lowercase()] }
-        val data = CalendarCardData.from(today, WordOfTheDay.todayInMadrid()).copy(rarity = rarity)
+        val state = repository.state.value
+        val today = state.today
+        // Hasta que se arranca la hoja en la app, el widget no chiva la palabra (decisión de Alberto).
+        val data = if (state.todayHidden) {
+            CalendarCardData.from(today, WordOfTheDay.todayInMadrid()).copy(word = "¿ ? ?", libraryName = "")
+        } else {
+            val rarity = today?.let { WordRarity.of(it, WordFrequency.load(context)) }
+            CalendarCardData.from(today, WordOfTheDay.todayInMadrid()).copy(rarity = rarity)
+        }
         scheduleMidnightUpdate(context)
 
         provideContent {
             val size: DpSize = LocalSize.current
-            val bitmap = CardRenderer.render(context, data, size.width.value, size.height.value)
+            val bitmap = CardRenderer.render(context, data, size.width.value, size.height.value, ThemeStyles.of(state.selectedThemeId))
             Image(
                 provider = ImageProvider(bitmap),
-                contentDescription = "Hoy: cabeza de ${data.word}",
+                contentDescription = if (state.todayHidden) "Hoy: palabra por descubrir" else "Hoy: cabeza de ${data.word}",
                 contentScale = ContentScale.Fit,
                 modifier = GlanceModifier.fillMaxSize().clickable(actionStartActivity<MainActivity>()),
             )

@@ -15,25 +15,29 @@ object AccountMerge {
         val kept = localOnly(state).filter { it.id in keepIds }.map { it.copy(ownerUid = uid) }
         val remoteIds = remote.map { it.id }.toSet()
         val personal = remote + kept.filterNot { it.id in remoteIds }
-        return cleanup(state.copy(personalLibraries = personal)) to kept
+        return cleanup(state, state.copy(personalLibraries = personal)) to kept
     }
 
     /** Sincronización normal con sesión iniciada: las de la cuenta mandan, las locales se mantienen. */
     fun withRemote(state: AppState, uid: String, remote: List<Library>): AppState {
         val local = state.personalLibraries.filter { it.ownerUid == null }
-        return cleanup(state.copy(personalLibraries = remote.map { it.copy(ownerUid = uid) } + local))
+        return cleanup(state, state.copy(personalLibraries = remote.map { it.copy(ownerUid = uid) } + local))
     }
 
     /** Al cerrar sesión se quitan del móvil las librerías de la cuenta (siguen guardadas en la nube). */
     fun afterSignOut(state: AppState): AppState =
-        cleanup(state.copy(personalLibraries = state.personalLibraries.filter { it.ownerUid == null }))
+        cleanup(state, state.copy(personalLibraries = state.personalLibraries.filter { it.ownerUid == null }))
 
-    /** Si la librería elegida ya no está, se vuelve a la General. Se olvida el historial de las que no están. */
-    private fun cleanup(state: AppState): AppState {
-        val ids = state.personalLibraries.map { it.id }.toSet() + GENERAL_LIBRARY_ID
+    /**
+     * Si la librería personal elegida ya no está, se vuelve a la General, y se olvida el historial de las
+     * personales que se han ido. Los temáticos no se tocan (puede que su catálogo aún no se haya cargado).
+     */
+    private fun cleanup(before: AppState, state: AppState): AppState {
+        val kept = state.personalLibraries.map { it.id }.toSet()
+        val gone = before.personalLibraries.map { it.id }.toSet() - kept
         return state.copy(
-            selectedLibraryId = state.selectedLibraryId.takeIf { it in ids } ?: GENERAL_LIBRARY_ID,
-            usedWords = state.usedWords.filterKeys { it in ids },
+            selectedLibraryId = state.selectedLibraryId.takeIf { it !in gone } ?: GENERAL_LIBRARY_ID,
+            usedWords = state.usedWords.filterKeys { it !in gone },
         )
     }
 }

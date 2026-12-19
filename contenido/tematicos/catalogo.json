@@ -1,0 +1,11 @@
+[
+  {
+    "id": "navidad",
+    "nombre": "Navideño",
+    "descripcion": "Turrones, villancicos y cuñados",
+    "archivo": "navidad.txt",
+    "de_pago": true,
+    "producto": "cabezario_navidad",
+    "tema": "navidad"
+  }
+]

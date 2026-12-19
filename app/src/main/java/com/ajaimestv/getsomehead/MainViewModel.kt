@@ -1,5 +1,8 @@
 package com.ajaimestv.getsomehead
 
+import com.ajaimestv.getsomehead.data.Tier
+import com.ajaimestv.getsomehead.data.DailyWord
+import com.ajaimestv.getsomehead.data.Themes
 import android.app.Application
 import android.content.Context
 import android.util.Log
@@ -18,6 +21,7 @@ import com.ajaimestv.getsomehead.data.WordFrequency
 import com.ajaimestv.getsomehead.data.WordRarity
 import com.ajaimestv.getsomehead.data.Library
 import com.ajaimestv.getsomehead.data.LibraryRepository
+import com.ajaimestv.getsomehead.data.SpecialLibraries
 import com.ajaimestv.getsomehead.data.WordOfTheDay
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -44,6 +48,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val generalLibrary = repository.generalLibrary
     val cloudAvailable: Boolean = cloud.isConfigured
     val signInAvailable: Boolean = cloud.canSignIn
+
+    /** Cabezarios temáticos (se actualizan solos desde GitHub). */
+    val specials = SpecialLibraries.catalog
 
     private val _generalCount = MutableStateFlow(0)
     val generalCount: StateFlow<Int> = _generalCount.asStateFlow()
@@ -79,6 +86,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         viewModelScope.launch { _generalCount.value = repository.generalWordCount() }
+        viewModelScope.launch {
+            // Primero la copia guardada; luego, si hay internet, la última versión de GitHub.
+            SpecialLibraries.ensureLoaded(app)
+            if (SpecialLibraries.refreshFromNetwork(app)) repository.refresh()
+        }
         viewModelScope.launch { _rarity.value = WordFrequency.load(app) }
         // Con sesión iniciada, se traen las librerías de la cuenta al abrir la app.
         _user.value?.let { user -> viewModelScope.launch { syncFromCloud(user) } }
@@ -194,6 +206,53 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun selectLibrary(id: String) {
         viewModelScope.launch { repository.selectLibrary(id) }
+    }
+
+    private val _themeSample = MutableStateFlow<DailyWord?>(null)
+    /** Palabra al azar para la vista previa de un tema. */
+    val themeSample: StateFlow<DailyWord?> = _themeSample.asStateFlow()
+
+    fun newThemeSample() {
+        viewModelScope.launch { _themeSample.value = repository.sampleWord() }
+    }
+
+    fun markRevealed(date: String? = state.value.today?.date) {
+        date ?: return
+        viewModelScope.launch { repository.markRevealed(date) }
+    }
+
+    /** Prueba: vuelve a tapar la palabra del día que se está mirando. */
+    fun coverForTesting(date: String) {
+        viewModelScope.launch { repository.cover(date) }
+    }
+
+    /** Prueba: cambia la palabra del día que se está mirando por otra al azar del [tier] elegido. */
+    fun replaceWordForTesting(date: String, tier: Tier) {
+        viewModelScope.launch {
+            val daily = state.value.wordOn(date) ?: run {
+                _message.value = "Ese día no tiene palabra."
+                return@launch
+            }
+            val table = _rarity.value.ifEmpty { WordFrequency.load(getApplication()) }
+            val candidates = repository.wordsOfLibrary(daily.libraryId).filter { word ->
+                WordRarity.of(daily.copy(word = word), table)?.tier == tier
+            }.ifEmpty {
+                // El cabezario no tiene ninguna de esa rareza: se coge de la General.
+                table.filterValues { it.tier == tier }.keys.toList()
+            }
+            val word = candidates.filter { it != daily.word }.randomOrNull()
+            if (word == null) {
+                _message.value = "No hay palabras ${tier.label} para cambiarla."
+            } else {
+                repository.replaceWord(date, word)
+                syncHistory()
+            }
+        }
+    }
+
+    fun selectTheme(id: String) {
+        if (Themes.byId(id)?.ready != true) return
+        viewModelScope.launch { repository.selectTheme(id) }
     }
 
     fun saveLibrary(id: String?, name: String, words: List<String>) {
