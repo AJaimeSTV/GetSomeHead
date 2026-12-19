@@ -73,6 +73,8 @@ class LibraryRepository private constructor(private val context: Context) {
 
     suspend fun selectLibrary(id: String) = update { it.copy(selectedLibraryId = id) }
 
+    suspend fun selectTheme(id: String) = update { it.copy(selectedThemeId = id) }
+
     /**
      * Crea una librería nueva o guarda los cambios de una existente.
      * Las nuevas pertenecen a [ownerUid] (la cuenta con sesión, o ninguna). Devuelve la librería guardada.

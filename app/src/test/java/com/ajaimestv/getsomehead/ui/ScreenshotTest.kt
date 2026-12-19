@@ -1,5 +1,6 @@
 package com.ajaimestv.getsomehead.ui
 
+import com.ajaimestv.getsomehead.ui.screens.ThemesScreen
 import androidx.compose.runtime.Composable
 import com.ajaimestv.getsomehead.MergeRequest
 import com.ajaimestv.getsomehead.ShareInfo
@@ -71,6 +72,9 @@ class ScreenshotTest {
 
     @Test
     fun principal() = shoot("principal") { HomeScreen(state, onOpenLibraries = {}) }
+
+    @Test
+    fun temas() = shoot("temas") { ThemesScreen(selectedThemeId = "clasico", onBack = {}, onSelect = {}) }
 
     @Test
     fun principalPalabraLarga() = shoot("principal-larga") {

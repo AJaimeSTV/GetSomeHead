@@ -44,6 +44,7 @@ import java.time.LocalDate
 fun HomeScreen(
     state: AppState,
     onOpenLibraries: () -> Unit,
+    onOpenThemes: () -> Unit = {},
     onFillPastDays: () -> Unit = {},
     onClearHistory: () -> Unit = {},
     rarity: Map<String, WordRarity> = emptyMap(),
@@ -77,7 +78,14 @@ fun HomeScreen(
             onInfo = onInfo,
         )
         Spacer(Modifier.height(14.dp))
-        AccentButton("Cabezarios", onOpenLibraries, leading = { Icons.Books() })
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            // En móviles estrechos los botones van sin icono para que "Cabezarios" quepa en una línea.
+            val icons = maxWidth >= 340.dp
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                AccentButton("Cabezarios", onOpenLibraries, Modifier.weight(1f), leading = if (icons) ({ Icons.Books() }) else null)
+                AccentButton("Temas", onOpenThemes, Modifier.weight(1f), leading = if (icons) ({ Icons.Sparkle() }) else null)
+            }
+        }
     }
 
     if (askFill) {

@@ -1,5 +1,6 @@
 package com.ajaimestv.getsomehead
 
+import com.ajaimestv.getsomehead.data.Themes
 import android.app.Application
 import android.content.Context
 import android.util.Log
@@ -203,6 +204,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun selectLibrary(id: String) {
         viewModelScope.launch { repository.selectLibrary(id) }
+    }
+
+    fun selectTheme(id: String) {
+        if (Themes.byId(id)?.ready != true) return
+        viewModelScope.launch { repository.selectTheme(id) }
     }
 
     fun saveLibrary(id: String?, name: String, words: List<String>) {

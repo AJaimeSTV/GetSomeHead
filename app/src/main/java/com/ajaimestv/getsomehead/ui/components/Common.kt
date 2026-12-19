@@ -161,6 +161,16 @@ object Icons {
     }
 
     @Composable
+    fun Sparkle(color: Color = Palette.Blanco, size: Dp = 22.dp) = LineIcon(size, color, 2.2f) {
+        moveTo(12f, 3f)
+        cubicTo(12.8f, 8.5f, 15.5f, 11.2f, 21f, 12f)
+        cubicTo(15.5f, 12.8f, 12.8f, 15.5f, 12f, 21f)
+        cubicTo(11.2f, 15.5f, 8.5f, 12.8f, 3f, 12f)
+        cubicTo(8.5f, 11.2f, 11.2f, 8.5f, 12f, 3f)
+        close()
+    }
+
+    @Composable
     fun Pencil(color: Color = Palette.Papel, size: Dp = 20.dp) = LineIcon(size, color, 2f) {
         moveTo(4f, 20f); lineTo(8f, 20f); lineTo(19f, 9f)
         cubicTo(20.1f, 7.9f, 20.1f, 6.1f, 19f, 5f)

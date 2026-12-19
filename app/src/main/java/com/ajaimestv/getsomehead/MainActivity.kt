@@ -32,6 +32,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ajaimestv.getsomehead.ui.screens.HomeScreen
 import com.ajaimestv.getsomehead.ui.screens.LibrariesScreen
+import com.ajaimestv.getsomehead.ui.screens.ThemesScreen
 import com.ajaimestv.getsomehead.ui.screens.LibraryEditorScreen
 import com.ajaimestv.getsomehead.ui.theme.GetSomeHeadTheme
 
@@ -100,10 +101,16 @@ private fun App(pendingCode: String?, onCodeHandled: () -> Unit, vm: MainViewMod
         screen == "home" -> HomeScreen(
             state,
             onOpenLibraries = { screen = "libraries" },
+            onOpenThemes = { screen = "themes" },
             onFillPastDays = vm::fillPastDaysForTesting,
             onClearHistory = vm::clearHistoryForTesting,
             rarity = rarity,
             onInfo = vm::showDefinition,
+        )
+        screen == "themes" -> ThemesScreen(
+            selectedThemeId = state.selectedThemeId,
+            onBack = ::back,
+            onSelect = vm::selectTheme,
         )
         screen == "libraries" -> LibrariesScreen(
             state = state,

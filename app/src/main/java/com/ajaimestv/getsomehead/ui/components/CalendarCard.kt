@@ -202,6 +202,11 @@ fun CalendarPage(data: CalendarCardData, modifier: Modifier = Modifier, onInfo: 
                     data.rarity?.takeIf { data.note == null && it.tier != Tier.COMUN },
                     Modifier.weight(1f, fill = false),
                 )
+                // Debajo de la palabra: tier y percentil, y después "del cabezario X" (Alberto, 19/12).
+                if (data.note == null && data.rarity != null) {
+                    Spacer(Modifier.height(8.dp * k))
+                    RarityLine(data.rarity, k)
+                }
                 if (data.note != null) {
                     Spacer(Modifier.height(12.dp * k))
                     Text(
@@ -214,7 +219,7 @@ fun CalendarPage(data: CalendarCardData, modifier: Modifier = Modifier, onInfo: 
                         maxLines = 2,
                     )
                 } else if (data.libraryName.isNotEmpty()) {
-                    Spacer(Modifier.height(12.dp * k))
+                    Spacer(Modifier.height(if (data.rarity != null) 8.dp * k else 12.dp * k))
                     Text(
                         buildAnnotatedString {
                             append("del cabezario ")
@@ -230,10 +235,6 @@ fun CalendarPage(data: CalendarCardData, modifier: Modifier = Modifier, onInfo: 
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
-                }
-                if (data.note == null && data.rarity != null) {
-                    Spacer(Modifier.height(8.dp * k))
-                    RarityLine(data.rarity, k)
                 }
             }
         }

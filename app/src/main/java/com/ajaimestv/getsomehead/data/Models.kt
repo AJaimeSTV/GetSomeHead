@@ -42,6 +42,8 @@ data class AppState(
     val usedWords: Map<String, List<String>> = emptyMap(),
     /** Palabra que salió cada día (fecha "2026-12-18" → palabra), para verla al pasar hojas. */
     val history: Map<String, DailyWord> = emptyMap(),
+    /** Tema (aspecto) elegido. */
+    val selectedThemeId: String = Themes.DEFAULT_ID,
 ) {
     /** La palabra de un día concreto, si la hubo. */
     fun wordOn(date: String): DailyWord? = history[date] ?: today?.takeIf { it.date == date }
