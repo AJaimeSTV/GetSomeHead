@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.DashPathEffect
 import android.graphics.Paint
+import com.ajaimestv.getsomehead.data.Tier
 import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
@@ -100,7 +101,10 @@ object CardRenderer {
         val labelH = areaH * if (compact) 0.2f else 0.11f
         val wordMaxH = areaH * if (compact) 0.5f else 0.42f
         val gap = areaH * 0.06f
-        val wordSize = fitSize(data.word.uppercase(), wordPaint, innerW, wordMaxH)
+        // Borde fino del color del tier (sin brillo; el Común va sin borde), como en la app.
+        val tier = data.rarity?.tier?.takeIf { it != Tier.COMUN }
+        val strokeW = 3.5f * dp
+        val wordSize = fitSize(data.word.uppercase(), wordPaint, innerW - (if (tier != null) strokeW else 0f), wordMaxH)
         wordPaint.textSize = wordSize
         smallPaint.textSize = fitSize(label, smallPaint, innerW, labelH)
         val wordCap = capHeight(wordPaint, "H")
@@ -108,7 +112,17 @@ object CardRenderer {
         val blockH = labelCap + gap + wordCap
         val blockTop = top + (areaH - blockH) / 2
         canvas.drawText(label, w / 2, blockTop + labelCap, smallPaint)
-        canvas.drawText(data.word.uppercase(), w / 2, blockTop + labelCap + gap + wordCap, wordPaint)
+        val wordY = blockTop + labelCap + gap + wordCap
+        if (tier != null) {
+            val border = Paint(wordPaint).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = strokeW
+                strokeJoin = Paint.Join.ROUND
+                color = tier.color.toInt()
+            }
+            canvas.drawText(data.word.uppercase(), w / 2, wordY, border)
+        }
+        canvas.drawText(data.word.uppercase(), w / 2, wordY, wordPaint)
 
         canvas.restore()
     }
