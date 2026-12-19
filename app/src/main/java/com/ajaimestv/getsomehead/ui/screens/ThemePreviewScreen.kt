@@ -6,6 +6,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import com.ajaimestv.getsomehead.ui.components.Icons
 import com.ajaimestv.getsomehead.ui.components.RoundIconButton
 import com.ajaimestv.getsomehead.ui.components.Logo
+import com.ajaimestv.getsomehead.ui.components.LogoHeightRatio
 import com.ajaimestv.getsomehead.ui.components.SnowField
 import com.ajaimestv.getsomehead.ui.theme.ThemeStyles
 import com.ajaimestv.getsomehead.ui.theme.LocalThemeStyle
@@ -128,7 +129,7 @@ private fun ThemedPreview(
             }
             Spacer(Modifier.height(16.dp))
             BoxWithConstraints(Modifier.fillMaxWidth()) {
-                Logo(width = minOf(maxWidth, LocalConfiguration.current.screenHeightDp.dp * 0.42f))
+                Logo(width = minOf(maxWidth, LocalConfiguration.current.screenHeightDp.dp * 0.17f / LogoHeightRatio))
             }
             Spacer(Modifier.height(20.dp))
             Box(Modifier.weight(1f).fillMaxWidth()) {
