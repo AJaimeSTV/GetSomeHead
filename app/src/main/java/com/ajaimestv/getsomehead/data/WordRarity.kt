@@ -31,8 +31,25 @@ enum class Tier(val label: String, val from: Int, val color: Long) {
  * Lo rara que es una palabra. [percentile] va de 0 (la más usada) a 100 (las más raras) dentro de
  * la librería General, redondeado como en Warcraft Logs. [perMillion]: veces por millón de palabras.
  */
-data class WordRarity(val tier: Tier, val percentile: Int, val perMillion: Double) {
+data class WordRarity(
+    val tier: Tier,
+    /** Null en los temáticos (ahí el tier lo pone Alberto a mano). */
+    val percentile: Int?,
+    val perMillion: Double?,
+    /** Nombre propio del tier en un temático; si es null, el normal. */
+    val label: String? = null,
+) {
+    val displayLabel: String get() = label ?: tier.label
+
     companion object {
+        /**
+         * El tier de la palabra de un día: en los temáticos, el que Alberto le puso a mano (con el nombre
+         * propio del temático, o ninguno); en el resto, el que sale de su frecuencia de uso.
+         */
+        fun of(daily: DailyWord, general: Map<String, WordRarity>): WordRarity? =
+            if (SpecialLibraries.byId(daily.libraryId) != null) SpecialLibraries.rarityOf(daily.libraryId, daily.word)
+            else general[daily.word.lowercase()]
+
         /** CR7 EL BICHO: solo el 0,1 % más raro (decisión de Alberto). */
         const val CR7_FRACTION = 0.001
 

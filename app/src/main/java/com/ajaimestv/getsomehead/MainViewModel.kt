@@ -46,9 +46,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val cloudAvailable: Boolean = cloud.isConfigured
     val signInAvailable: Boolean = cloud.canSignIn
 
-    private val _specialCounts = MutableStateFlow<Map<String, Int>>(emptyMap())
-    /** Cuántas palabras tiene cada cabezario temático. */
-    val specialCounts: StateFlow<Map<String, Int>> = _specialCounts.asStateFlow()
+    /** Cabezarios temáticos (se actualizan solos desde GitHub). */
+    val specials = SpecialLibraries.catalog
 
     private val _generalCount = MutableStateFlow(0)
     val generalCount: StateFlow<Int> = _generalCount.asStateFlow()
@@ -85,7 +84,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     init {
         viewModelScope.launch { _generalCount.value = repository.generalWordCount() }
         viewModelScope.launch {
-            _specialCounts.value = SpecialLibraries.all.associate { it.id to repository.specialWordCount(it.id) }
+            // Primero la copia guardada; luego, si hay internet, la última versión de GitHub.
+            SpecialLibraries.ensureLoaded(app)
+            if (SpecialLibraries.refreshFromNetwork(app)) repository.refresh()
         }
         viewModelScope.launch { _rarity.value = WordFrequency.load(app) }
         // Con sesión iniciada, se traen las librerías de la cuenta al abrir la app.

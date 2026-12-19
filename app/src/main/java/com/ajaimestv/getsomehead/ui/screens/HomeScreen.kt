@@ -1,5 +1,6 @@
 package com.ajaimestv.getsomehead.ui.screens
 
+import com.ajaimestv.getsomehead.data.DailyWord
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Arrangement
@@ -72,7 +73,7 @@ fun HomeScreen(
             state = state,
             today = state.today?.date?.let(LocalDate::parse) ?: WordOfTheDay.todayInMadrid(),
             modifier = Modifier.fillMaxWidth().weight(1f),
-            rarityOf = { rarity[it.lowercase()] },
+            rarityOf = { WordRarity.of(it, rarity) },
             onInfo = onInfo,
         )
         Spacer(Modifier.height(14.dp))

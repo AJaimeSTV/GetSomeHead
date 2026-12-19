@@ -1,5 +1,6 @@
 package com.ajaimestv.getsomehead.widget
 
+import com.ajaimestv.getsomehead.data.WordRarity
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -39,7 +40,7 @@ class WordWidget : GlanceAppWidget() {
         val repository = LibraryRepository.get(context)
         repository.refresh()
         val today = repository.state.value.today
-        val rarity = today?.let { WordFrequency.load(context)[it.word.lowercase()] }
+        val rarity = today?.let { WordRarity.of(it, WordFrequency.load(context)) }
         val data = CalendarCardData.from(today, WordOfTheDay.todayInMadrid()).copy(rarity = rarity)
         scheduleMidnightUpdate(context)
 

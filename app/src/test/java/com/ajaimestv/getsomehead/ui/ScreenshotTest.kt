@@ -24,6 +24,8 @@ import com.ajaimestv.getsomehead.data.DailyWord
 import com.ajaimestv.getsomehead.data.Definition
 import com.ajaimestv.getsomehead.data.DefinitionSource
 import com.ajaimestv.getsomehead.data.Tier
+import com.ajaimestv.getsomehead.data.SpecialCatalog
+import com.ajaimestv.getsomehead.data.SpecialLibraryInfo
 import com.ajaimestv.getsomehead.data.WordRarity
 import com.ajaimestv.getsomehead.ui.screens.DefinitionDialog
 import com.ajaimestv.getsomehead.data.Library
@@ -56,6 +58,11 @@ class ScreenshotTest {
         selectedLibraryId = "general",
         personalLibraries = listOf(clasicos),
         today = DailyWord("2026-12-18", "pepino", "general", "General"),
+    )
+
+    private val navidad = SpecialCatalog(
+        listOf(SpecialLibraryInfo("navidad", "Navidad", "navidad.txt")),
+        mapOf("navidad" to List(155) { "p$it" }),
     )
 
     private fun shoot(name: String, content: @Composable () -> Unit) {
@@ -131,13 +138,13 @@ class ScreenshotTest {
 
     @Test
     fun librerias() = shoot("librerias") {
-        LibrariesScreen(state, Library("general", "General", LibraryKind.GENERAL), 14034, mapOf("navidad" to 155), {}, {}, {}, {})
+        LibrariesScreen(state, Library("general", "General", LibraryKind.GENERAL), 14034, navidad, {}, {}, {}, {})
     }
 
     @Test
     fun libreriasConSesion() = shoot("librerias-sesion") {
         LibrariesScreen(
-            state, Library("general", "General", LibraryKind.GENERAL), 14034, mapOf("navidad" to 155), {}, {}, {}, {},
+            state, Library("general", "General", LibraryKind.GENERAL), 14034, navidad, {}, {}, {}, {},
             user = CloudUser("u", "Alberto", "alberto@example.com"), cloudAvailable = true,
         )
     }

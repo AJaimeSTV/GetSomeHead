@@ -68,6 +68,13 @@ kotlin {
     }
 }
 
+// Los cabezarios temáticos viven en contenido/tematicos (se editan en GitHub). La APK lleva una copia.
+androidComponents {
+    onVariants { variant ->
+        variant.sources.assets?.addStaticSourceDirectory("../contenido")
+    }
+}
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

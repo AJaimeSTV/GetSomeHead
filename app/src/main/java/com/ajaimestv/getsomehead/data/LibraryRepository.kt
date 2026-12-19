@@ -46,7 +46,12 @@ class LibraryRepository private constructor(private val context: Context) {
     suspend fun generalWordCount(): Int = loadGeneralWords().size
 
     /** Carga el estado guardado y se asegura de que haya palabra para hoy. */
-    suspend fun refresh(today: LocalDate = WordOfTheDay.todayInMadrid()) = update { state ->
+    suspend fun refresh(today: LocalDate = WordOfTheDay.todayInMadrid()) {
+        SpecialLibraries.ensureLoaded(context)
+        refreshLoaded(today)
+    }
+
+    private suspend fun refreshLoaded(today: LocalDate) = update { state ->
         // Si la librería elegida ya no existe o está vacía, se usa la General.
         val library = libraryById(state, state.selectedLibraryId)
             ?.takeIf { wordsOf(it).isNotEmpty() } ?: generalLibrary
@@ -119,23 +124,8 @@ class LibraryRepository private constructor(private val context: Context) {
 
     private suspend fun wordsOf(library: Library): List<String> = when (library.kind) {
         LibraryKind.GENERAL -> loadGeneralWords()
-        LibraryKind.SPECIAL -> SpecialLibraries.byId(library.id)?.let { loadAssetWords(it.asset) }.orEmpty()
+        LibraryKind.SPECIAL -> SpecialLibraries.wordsOf(library.id)
         LibraryKind.PERSONAL -> library.words
-    }
-
-    private val assetWords = mutableMapOf<String, List<String>>()
-
-    /** Palabras de un cabezario temático (archivo dentro de la app). */
-    suspend fun specialWordCount(id: String): Int =
-        SpecialLibraries.byId(id)?.let { loadAssetWords(it.asset).size } ?: 0
-
-    private suspend fun loadAssetWords(asset: String): List<String> {
-        assetWords[asset]?.let { return it }
-        return withContext(Dispatchers.IO) {
-            context.assets.open(asset).bufferedReader().useLines { lines ->
-                lines.map { it.trim().lowercase() }.filter { it.isNotEmpty() }.distinct().toList()
-            }
-        }.also { assetWords[asset] = it }
     }
 
     private suspend fun update(change: suspend (AppState) -> AppState) {

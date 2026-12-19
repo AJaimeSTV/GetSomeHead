@@ -28,7 +28,7 @@ class RarityAndDefinitionTest {
         assertEquals(100, table["templete"]!!.percentile)
         assertEquals(Tier.CR7, table["templete"]!!.tier)
         // Zipf 3,4 → 10^0,4 ≈ 2,5 veces por millón.
-        assertEquals(2.51, table["pepino"]!!.perMillion, 0.01)
+        assertEquals(2.51, table["pepino"]!!.perMillion!!, 0.01)
     }
 
     @Test
@@ -37,7 +37,7 @@ class RarityAndDefinitionTest {
         val table = WordFrequency.parse((0 until n).asSequence().map { "p$it\t${10.0 - it * 0.0005}" })
         val cr7 = table.values.count { it.tier == Tier.CR7 }
         assertEquals(15, cr7)
-        assertTrue(table.values.filter { it.tier != Tier.CR7 }.all { it.percentile <= 99 })
+        assertTrue(table.values.filter { it.tier != Tier.CR7 }.all { it.percentile!! <= 99 })
         assertEquals(Tier.LEGENDARIO, table["p${n - 16}"]!!.tier)
         assertEquals(99, table["p${n - 16}"]!!.percentile)
     }

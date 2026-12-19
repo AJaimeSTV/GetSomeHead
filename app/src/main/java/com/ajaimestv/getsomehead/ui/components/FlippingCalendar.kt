@@ -1,5 +1,6 @@
 package com.ajaimestv.getsomehead.ui.components
 
+import com.ajaimestv.getsomehead.data.DailyWord
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
@@ -72,12 +73,12 @@ fun FlippingCalendar(
     state: AppState,
     today: LocalDate,
     modifier: Modifier = Modifier,
-    rarityOf: (String) -> WordRarity? = { null },
+    rarityOf: (DailyWord) -> WordRarity? = { null },
     onInfo: ((String) -> Unit)? = null,
 ) {
     fun dataFor(date: LocalDate): CalendarCardData {
         val daily = state.wordOn(date.toString())
-        return CalendarCardData.forDate(date, daily, today).copy(rarity = daily?.let { rarityOf(it.word) })
+        return CalendarCardData.forDate(date, daily, today).copy(rarity = daily?.let(rarityOf))
     }
     var shownText by rememberSaveable { mutableStateOf(today.toString()) }
     val shown = LocalDate.parse(shownText)

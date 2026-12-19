@@ -311,7 +311,7 @@ fun RarityLine(rarity: WordRarity, k: Float = 1f) {
     val textOnPill = if (color.luminance() > 0.45f) Palette.Tinta else Palette.Blanco
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp * k)) {
         Text(
-            rarity.tier.label.uppercase(),
+            rarity.displayLabel.uppercase(),
             color = textOnPill,
             fontFamily = Inter,
             fontWeight = FontWeight.Bold,
@@ -323,14 +323,16 @@ fun RarityLine(rarity: WordRarity, k: Float = 1f) {
                 .background(color)
                 .padding(horizontal = 8.dp * k, vertical = 3.dp * k),
         )
-        Text(
-            "percentil ${rarity.percentile} · ${formatPerMillion(rarity.perMillion)} por millón",
-            color = Palette.TextoSuaveSobrePapel,
-            fontFamily = Inter,
-            fontSize = 14.sp * k,
-            lineHeight = 17.sp * k,
-            maxLines = 1,
-        )
+        if (rarity.percentile != null && rarity.perMillion != null) {
+            Text(
+                "percentil ${rarity.percentile} · ${formatPerMillion(rarity.perMillion)} por millón",
+                color = Palette.TextoSuaveSobrePapel,
+                fontFamily = Inter,
+                fontSize = 14.sp * k,
+                lineHeight = 17.sp * k,
+                maxLines = 1,
+            )
+        }
     }
 }
 
