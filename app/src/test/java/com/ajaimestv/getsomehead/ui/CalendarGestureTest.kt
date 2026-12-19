@@ -6,6 +6,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import com.github.takahirom.roborazzi.captureRoboImage
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeLeft
@@ -107,5 +111,17 @@ class CalendarGestureTest {
         compose.mainClock.autoAdvance = true
         compose.waitForIdle()
         assertShows("12", "melón")
+    }
+
+    @Test
+    fun `el boton de volver lleva a hoy`() {
+        show()
+        swipe { swipeDown() }
+        swipe { swipeRight() }
+        compose.onRoot().captureRoboImage("build/outputs/roborazzi/boton-volver.png")
+        compose.onNodeWithContentDescription("Volver a hoy").performClick()
+        compose.mainClock.advanceTimeBy(1_000)
+        assertShows("14", "pepino")
+        compose.onNodeWithContentDescription("Volver a hoy").assertDoesNotExist()
     }
 }
