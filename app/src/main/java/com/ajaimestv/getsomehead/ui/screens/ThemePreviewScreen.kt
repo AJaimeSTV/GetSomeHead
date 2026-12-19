@@ -1,5 +1,7 @@
 package com.ajaimestv.getsomehead.ui.screens
 
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.platform.LocalConfiguration
 import com.ajaimestv.getsomehead.ui.components.Icons
 import com.ajaimestv.getsomehead.ui.components.RoundIconButton
@@ -84,16 +86,11 @@ fun ThemePreviewScreen(
         run {
             // Aún sin programar: se enseña el boceto.
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Image(
-                    painterResource(theme.preview),
-                    contentDescription = "Boceto del tema ${theme.name}",
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(16.dp)),
-                )
+                HiddenThemeCard(Modifier.fillMaxHeight().aspectRatio(360f / 779f).clip(RoundedCornerShape(16.dp)))
             }
             Spacer(Modifier.height(12.dp))
             Text(
-                "Este tema aún se está diseñando. Cuando esté listo podrás probar aquí su revelado.",
+                "Este tema aún se está diseñando. Cuando esté listo podrás ver aquí una muestra.",
                 color = Palette.TextoSuave, fontFamily = Inter, fontSize = 15.sp, lineHeight = 20.sp,
                 textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
             )
@@ -115,8 +112,8 @@ private fun ThemedPreview(
     val style = LocalThemeStyle.current
     val reveal = rememberRevealState(sample, initialPhase)
     val today = sample?.date?.let(java.time.LocalDate::parse) ?: WordOfTheDay.todayInMadrid()
-    val data = CalendarCardData.from(sample, today).copy(rarity = rarity)
     val revealed = reveal.phase == RevealPhase.REVEALED
+    val data = CalendarCardData.from(sample, today).copy(rarity = rarity, hidden = !revealed)
     Box(Modifier.fillMaxSize().background(style.background)) {
         if (style.christmas) SnowField()
         Column(
@@ -147,10 +144,7 @@ private fun ThemedPreview(
                 if (revealed) RevealCelebration(rarity?.tier)
             }
             Spacer(Modifier.height(14.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                AccentButton("Otra palabra", onAnotherWord, Modifier.weight(1f))
-                AccentButton(if (selected) "En uso" else "Usar tema", onUse, Modifier.weight(1f), enabled = !selected)
-            }
+            AccentButton(if (selected) "En uso" else "Usar tema", onUse, enabled = !selected)
         }
     }
 }

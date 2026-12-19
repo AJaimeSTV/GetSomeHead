@@ -62,25 +62,23 @@ fun ThemesScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             item {
-                Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Spacer(Modifier.height(8.dp))
                     Text("TEMAS", color = Palette.Papel, fontFamily = Anton, fontSize = 64.sp, lineHeight = 64.sp)
                     Text(
-                        "Cambia el aspecto de la app. Cada cabezario temático trae sus propios temas. Pulsa uno para probarlo.",
+                        "Pulsa en un tema para ver una muestra",
                         color = Palette.TextoSuave,
                         fontFamily = Inter,
                         fontSize = 17.sp,
                         lineHeight = 23.sp,
                     )
+                    Spacer(Modifier.height(8.dp))
                 }
             }
             items(groups, key = { it.id }) { group ->
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Column(Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) {
                         Text(group.name.uppercase(), color = Palette.Papel, fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 15.sp, letterSpacing = 2.sp)
-                        if (group.libraryId != null) {
-                            Text("Con el cabezario ${group.name}", color = Palette.TextoSuave, fontFamily = Inter, fontSize = 14.sp)
-                        }
                     }
                     LazyRow(
                         contentPadding = PaddingValues(horizontal = 20.dp),
@@ -102,9 +100,10 @@ private fun ThemeCard(theme: AppTheme, selected: Boolean, onOpen: () -> Unit) {
     Column(
         Modifier
             .width(124.dp)
-            .clickable(role = Role.Button, onClickLabel = "Ver el tema", onClick = onOpen),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+            .clickable(role = Role.Button, onClickLabel = "Ver una muestra", onClick = onOpen),
     ) {
+        Text(theme.name, color = Palette.Papel, fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 20.sp, maxLines = 2)
+        Spacer(Modifier.height(6.dp))
         Box(
             Modifier
                 .fillMaxWidth()
@@ -112,12 +111,16 @@ private fun ThemeCard(theme: AppTheme, selected: Boolean, onOpen: () -> Unit) {
                 .clip(shape)
                 .border(if (selected) 3.dp else 1.dp, if (selected) Palette.Acento else Palette.Borde, shape),
         ) {
-            Image(
-                painterResource(theme.preview),
-                contentDescription = "Muestra del tema ${theme.name}",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
+            if (theme.preview != null) {
+                Image(
+                    painterResource(theme.preview),
+                    contentDescription = "Muestra del tema ${theme.name}",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            } else {
+                HiddenThemeCard(Modifier.fillMaxSize())
+            }
             val badge = when {
                 selected -> "EN USO"
                 !theme.ready -> "EN DISEÑO"
@@ -140,7 +143,15 @@ private fun ThemeCard(theme: AppTheme, selected: Boolean, onOpen: () -> Unit) {
                 )
             }
         }
-        Text(theme.name, color = Palette.Papel, fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 20.sp)
+        Spacer(Modifier.height(4.dp))
         Text(theme.description, color = Palette.TextoSuave, fontFamily = Inter, fontSize = 13.sp, lineHeight = 17.sp)
+    }
+}
+
+/** Tarjeta tapada para los temas que aún se están diseñando: no se enseña el diseño. */
+@Composable
+fun HiddenThemeCard(modifier: Modifier = Modifier) {
+    Box(modifier.background(Palette.Superficie), contentAlignment = Alignment.Center) {
+        Text("?", color = Palette.Borde, fontFamily = Anton, fontSize = 72.sp)
     }
 }

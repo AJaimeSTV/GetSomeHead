@@ -12,7 +12,8 @@ data class AppTheme(
     val id: String,
     val name: String,
     val description: String,
-    @DrawableRes val preview: Int,
+    /** Miniatura (la pantalla antes de revelar). Null en los que aún se diseñan: se ve una tarjeta oculta. */
+    @DrawableRes val preview: Int?,
     /** Si ya se puede usar. Los que aún se están diseñando salen en la lista pero no se pueden elegir. */
     val ready: Boolean,
 )
@@ -31,14 +32,14 @@ object Themes {
     val groups: List<ThemeGroup> = listOf(
         ThemeGroup(
             "estandar", "Estándar", null,
-            listOf(AppTheme(DEFAULT_ID, "Clásico", "La hoja de calendario de siempre", R.drawable.tema_clasico, ready = true)),
+            listOf(AppTheme(DEFAULT_ID, "Clásico", "Sin quebraderos de cabeza", R.drawable.tema_clasico, ready = true)),
         ),
         ThemeGroup(
             "navidad", "Navideño", "navidad",
             listOf(
                 AppTheme("navidad-blanca", "Blanca Navidad", "Nieve, espumillón y papel de regalo", R.drawable.tema_blanca_navidad, ready = true),
-                AppTheme("el_gordo", "El Gordo", "Un décimo de lotería", R.drawable.tema_gordo, ready = false),
-                AppTheme("campanadas", "Campanadas", "Uvas, reloj y dorados", R.drawable.tema_campanadas, ready = false),
+                AppTheme("el_gordo", "El Gordo", "Un décimo de lotería", null, ready = false),
+                AppTheme("campanadas", "Campanadas", "Uvas, reloj y dorados", null, ready = false),
             ),
         ),
     )

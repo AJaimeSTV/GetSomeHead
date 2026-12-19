@@ -131,15 +131,17 @@ object CardRenderer {
         // Borde fino del color del tier (sin brillo; el Común va sin borde), como en la app.
         val tier = data.rarity?.tier?.takeIf { it != Tier.COMUN }
         val strokeW = 3.5f * dp
-        val wordSize = fitSize(data.word.uppercase(), wordPaint, innerW - (if (tier != null) strokeW else 0f), wordMaxH)
+        val accented = data.word.uppercase().any { it in "ÁÉÍÓÚÜÑ" }
+        val wordSize = fitSize(data.word.uppercase(), wordPaint, innerW - (if (tier != null) strokeW else 0f), wordMaxH * if (accented) 0.85f else 1f)
         wordPaint.textSize = wordSize
         smallPaint.textSize = fitSize(label, smallPaint, innerW, labelH)
-        val wordCap = capHeight(wordPaint, "H")
+        // Alto real de la palabra sobre la línea base, con tildes (Ó, Á...), para que no pise "cabeza de".
+        val wordTop = capHeight(wordPaint, data.word.uppercase() + "H").coerceAtLeast(capHeight(wordPaint, "H"))
         val labelCap = capHeight(smallPaint, "h")
-        val blockH = labelCap + gap + wordCap
+        val blockH = labelCap + gap + wordTop
         val blockTop = top + (areaH - blockH) / 2
         canvas.drawText(label, w / 2, blockTop + labelCap, smallPaint)
-        val wordY = blockTop + labelCap + gap + wordCap
+        val wordY = blockTop + labelCap + gap + wordTop
         if (tier != null) {
             val border = Paint(wordPaint).apply {
                 style = Paint.Style.STROKE
@@ -177,7 +179,8 @@ object CardRenderer {
     private fun capHeight(paint: Paint, sample: String): Float {
         val r = Rect()
         paint.getTextBounds(sample, 0, sample.length, r)
-        return r.height().toFloat()
+        // Lo que sube sobre la línea base (sin contar lo que baja, como en la Ç o la coma).
+        return (-r.top).toFloat()
     }
 }
 

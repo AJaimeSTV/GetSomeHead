@@ -94,11 +94,8 @@ fun HomeScreen(
             onInfo = onInfo,
         )
         Spacer(Modifier.height(14.dp))
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            // En móviles estrechos los botones van sin icono para que "Cabezarios" quepa en una línea.
-            val icons = maxWidth >= 340.dp
-            HomeButtons(onOpenLibraries, onOpenThemes, icons)
-        }
+        // Sin iconos y con el texto centrado (Alberto, 19/12).
+        HomeButtons(onOpenLibraries, onOpenThemes)
     }
     }
 
@@ -171,15 +168,15 @@ fun HomeScreen(
 
 /** Cabezarios y Temas en la misma fila (de bastón de caramelo en Blanca Navidad). */
 @Composable
-fun HomeButtons(onOpenLibraries: () -> Unit, onOpenThemes: () -> Unit, icons: Boolean = true) {
+fun HomeButtons(onOpenLibraries: () -> Unit, onOpenThemes: () -> Unit) {
     val christmas = LocalThemeStyle.current.christmas
     Row(horizontalArrangement = Arrangement.spacedBy(if (christmas) 10.dp else 12.dp)) {
         if (christmas) {
-            CandyButton("Cabezarios", onOpenLibraries, Modifier.weight(1f), leading = if (icons) ({ Icons.Books() }) else null)
-            CandyButton("Temas", onOpenThemes, Modifier.weight(1f), leading = if (icons) ({ Icons.Sparkle() }) else null)
+            CandyButton("Cabezarios", onOpenLibraries, Modifier.weight(1f))
+            CandyButton("Temas", onOpenThemes, Modifier.weight(1f))
         } else {
-            AccentButton("Cabezarios", onOpenLibraries, Modifier.weight(1f), leading = if (icons) ({ Icons.Books() }) else null)
-            AccentButton("Temas", onOpenThemes, Modifier.weight(1f), leading = if (icons) ({ Icons.Sparkle() }) else null)
+            AccentButton("Cabezarios", onOpenLibraries, Modifier.weight(1f))
+            AccentButton("Temas", onOpenThemes, Modifier.weight(1f))
         }
     }
 }

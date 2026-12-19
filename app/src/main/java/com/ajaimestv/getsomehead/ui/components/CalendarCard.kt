@@ -1,5 +1,6 @@
 package com.ajaimestv.getsomehead.ui.components
 
+import androidx.compose.foundation.layout.BoxScope
 import com.ajaimestv.getsomehead.data.ChristmasCountdown
 import com.ajaimestv.getsomehead.ui.theme.LocalThemeStyle
 import androidx.compose.animation.core.Animatable
@@ -137,7 +138,7 @@ fun CalendarCard(data: CalendarCardData, modifier: Modifier = Modifier) {
 
 /** Franja roja de arriba. El contenido es el nombre del mes (se anima aparte al cambiar de mes). */
 @Composable
-fun MonthBand(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun MonthBand(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
     val style = LocalThemeStyle.current
     if (!style.christmas) {
         Box(
@@ -202,6 +203,8 @@ fun CalendarPage(
                     .fillMaxWidth()
                     .weight(1f)
                     .drawBehind {
+                        // Mientras la hoja tapa la palabra la línea no se ve (se juntaría con la de la hoja).
+                        if (data.hidden) return@drawBehind
                         val y = size.height - 1.dp.toPx()
                         drawLine(
                             Palette.Separador,
