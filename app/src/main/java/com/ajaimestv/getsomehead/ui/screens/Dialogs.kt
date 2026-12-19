@@ -99,10 +99,8 @@ fun ShareDialog(info: ShareInfo, onDismiss: () -> Unit) {
         title = { Text("Compartir \"${info.libraryName}\"") },
         text = {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text("Que tu amigo escanee el QR con la cámara, escriba el código en la app o le envías el enlace.", lineHeight = 20.sp)
+                Text("Que tu amigo escanee el QR con la cámara, o envíale el enlace.", lineHeight = 20.sp)
                 QrCode(info.link, Modifier.size(200.dp))
-                Text("Código", color = Palette.TextoSuave, fontSize = 14.sp)
-                Text(info.code, color = Palette.Papel, fontFamily = Anton, fontSize = 40.sp, letterSpacing = 4.sp)
                 AccentButton("Enviar enlace", onClick = {
                     val send = Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"
@@ -155,47 +153,6 @@ fun MessageDialog(text: String, onDismiss: () -> Unit) {
         confirmButton = { TextButton(onClick = onDismiss) { Text("Vale", color = Palette.Acento) } },
         containerColor = Palette.Superficie,
         textContentColor = Palette.Papel,
-    )
-}
-
-/** Escribir a mano el código de una librería que te han compartido. */
-@Composable
-fun EnterCodeDialog(onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
-    var code by rememberSaveable { mutableStateOf("") }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Añadir con un código") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Escribe el código que te ha pasado tu amigo.", lineHeight = 20.sp)
-                OutlinedTextField(
-                    value = code,
-                    onValueChange = { code = it.take(12) },
-                    placeholder = { Text("ABC-123") },
-                    singleLine = true,
-                    textStyle = TextStyle(fontFamily = Anton, fontSize = 28.sp, letterSpacing = 3.sp),
-                    keyboardOptions = KeyboardOptions(
-                        capitalization = KeyboardCapitalization.Characters,
-                        autoCorrectEnabled = false,
-                        imeAction = ImeAction.Done,
-                    ),
-                    keyboardActions = KeyboardActions(onDone = { onConfirm(code) }),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Palette.Acento,
-                        cursorColor = Palette.Acento,
-                        focusedTextColor = Palette.Papel,
-                        unfocusedTextColor = Palette.Papel,
-                    ),
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = { onConfirm(code) }, enabled = code.isNotBlank()) { Text("Buscar", color = Palette.Acento) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar", color = Palette.Papel) } },
-        containerColor = Palette.Superficie,
-        titleContentColor = Palette.Papel,
-        textContentColor = Palette.TextoSuave,
     )
 }
 

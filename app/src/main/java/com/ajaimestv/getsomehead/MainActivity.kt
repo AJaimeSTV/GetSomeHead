@@ -10,7 +10,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.ajaimestv.getsomehead.cloud.ShareLinks
-import com.ajaimestv.getsomehead.ui.screens.EnterCodeDialog
 import com.ajaimestv.getsomehead.ui.screens.IncomingDialog
 import com.ajaimestv.getsomehead.ui.screens.MergeDialog
 import com.ajaimestv.getsomehead.ui.screens.MessageDialog
@@ -79,7 +78,6 @@ private fun App(pendingCode: String?, onCodeHandled: () -> Unit, vm: MainViewMod
     val rarity by vm.rarity.collectAsStateWithLifecycle()
     val definition by vm.definition.collectAsStateWithLifecycle()
     var screen by rememberSaveable { mutableStateOf("home") }
-    var enteringCode by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
 
     LaunchedEffect(pendingCode) {
@@ -119,7 +117,6 @@ private fun App(pendingCode: String?, onCodeHandled: () -> Unit, vm: MainViewMod
             onSignIn = { vm.signIn(context) },
             onSignOut = vm::signOut,
             onShare = vm::share,
-            onEnterCode = { enteringCode = true },
         )
         screen.startsWith("editor:") -> {
             val id = screen.removePrefix("editor:").ifEmpty { null }
@@ -142,12 +139,6 @@ private fun App(pendingCode: String?, onCodeHandled: () -> Unit, vm: MainViewMod
     mergeRequest?.let { MergeDialog(it, vm::confirmMerge, vm::cancelMerge) }
     shareInfo?.let { ShareDialog(it, vm::dismissShare) }
     incoming?.let { IncomingDialog(it, user != null, vm::acceptIncoming, vm::rejectIncoming) }
-    if (enteringCode) {
-        EnterCodeDialog(
-            onConfirm = { enteringCode = false; vm.openTypedCode(it) },
-            onDismiss = { enteringCode = false },
-        )
-    }
     definition?.let { DefinitionDialog(it, onRetry = { vm.showDefinition(it.word) }, onSaveOwn = vm::saveOwnDefinition, onDismiss = vm::dismissDefinition) }
     message?.let { MessageDialog(it, vm::dismissMessage) }
     if (busy) {

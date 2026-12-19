@@ -318,16 +318,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _shareInfo.value = null
     }
 
-    /** Código escrito a mano en la app. */
-    fun openTypedCode(input: String) {
-        val code = ShareLinks.normalizeCode(input)
-        if (code == null) {
-            _message.value = "Ese código no es válido. Tiene 6 letras o números, como ABC-123."
-        } else {
-            openSharedCode(code)
-        }
-    }
-
     /** Se ha abierto la app desde un enlace de librería compartida (o con un código). */
     fun openSharedCode(code: String) {
         if (!cloud.isConfigured) {

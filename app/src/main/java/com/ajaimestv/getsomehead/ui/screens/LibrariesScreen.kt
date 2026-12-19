@@ -56,7 +56,6 @@ fun LibrariesScreen(
     onSignIn: () -> Unit = {},
     onSignOut: () -> Unit = {},
     onShare: (String) -> Unit = {},
-    onEnterCode: () -> Unit = {},
 ) {
     val numbers = NumberFormat.getIntegerInstance(Locale.forLanguageTag("es-ES"))
     Column(
@@ -102,17 +101,6 @@ fun LibrariesScreen(
                     onSelect = { onSelect(library.id) },
                     onEdit = { onEdit(library.id) },
                     onShare = { onShare(library.id) },
-                )
-            }
-            item {
-                Text(
-                    "¿Te han pasado un código? Añadir librería",
-                    color = Palette.Papel, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 16.sp,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .clickable(role = Role.Button, onClick = onEnterCode)
-                        .padding(vertical = 14.dp, horizontal = 4.dp),
                 )
             }
             item { AccountCard(user, cloudAvailable, onSignIn, onSignOut) }
