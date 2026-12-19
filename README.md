@@ -4,15 +4,15 @@ App de Android para el grupo de amigos: cada día te da una palabra para complet
 
 ## Qué hace (versión 0.1)
 
-- **Palabra del día**: sale al azar del palabrario que tengas elegido. Cambia a medianoche (hora de Madrid).
-  No se repite ninguna hasta que hayan salido todas las de ese palabrario. Si cambias de palabrario a mitad
-  de día, la palabra de hoy se queda igual; el nuevo palabrario se usa a partir de mañana.
-- **Palabrarios**: el General (14.034 sustantivos de uso actual) y los que crees tú. Solo puede haber uno activo.
+- **Palabra del día**: sale al azar del cabezario que tengas elegido. Cambia a medianoche (hora de Madrid).
+  No se repite ninguna hasta que hayan salido todas las de ese cabezario. Si cambias de cabezario a mitad
+  de día, la palabra de hoy se queda igual; el nuevo cabezario se usa a partir de mañana.
+- **Cabezarios**: el General (14.034 sustantivos de uso actual) y los que crees tú. Solo puede haber uno activo.
 - Funciona **sin cuenta**: todo se guarda en el móvil.
 
 - **Widget** de pantalla de inicio con la hoja de calendario.
-- **Cuenta de Google opcional** (botón en Palabrarios) para guardar tus palabrarios en la nube.
-- **Compartir palabrarios**: enlace (WhatsApp, email…) o código QR.
+- **Cuenta de Google opcional** (botón en Cabezarios) para guardar tus cabezarios en la nube.
+- **Compartir cabezarios**: enlace (WhatsApp, email…) o código QR.
 
 ## Firebase (login y compartir)
 
@@ -41,13 +41,13 @@ descarga el `.apk` desde el móvil y ábrelo (Android pedirá permiso para insta
 Estructura del código (`app/src/main/java/com/ajaimestv/getsomehead/`):
 
 - `data/WordOfTheDay.kt`: las reglas de la palabra del día.
-- `data/LibraryRepository.kt`: guarda palabrarios y estado en el móvil.
+- `data/LibraryRepository.kt`: guarda cabezarios y estado en el móvil.
 - `ui/components/CalendarCard.kt`: la hoja de calendario (se reutilizará en el widget).
-- `ui/screens/`: pantalla principal, Palabrarios y crear/editar palabrario.
+- `ui/screens/`: pantalla principal, Cabezarios y crear/editar cabezario.
 
 ## Créditos y licencias
 
-- Palabrario General: diccionario español de [FreeLing](https://github.com/TALP-UPC/FreeLing), del proyecto
+- Cabezario General: diccionario español de [FreeLing](https://github.com/TALP-UPC/FreeLing), del proyecto
   Spanish Resource Grammar del IULA (Universitat Pompeu Fabra), licencia LGPLLR. La lista filtrada se
   distribuye con la misma licencia (`app/src/main/assets/librerias/`).
 - Frecuencias de uso (tiers, percentil y veces por millón): [wordfreq](https://github.com/rspeer/wordfreq),

@@ -53,11 +53,11 @@ fun MergeDialog(request: MergeRequest, onConfirm: (Set<String>) -> Unit, onCance
     var keep by rememberSaveable { mutableStateOf(request.local.map { it.id }.toSet()) }
     AlertDialog(
         onDismissRequest = onCancel,
-        title = { Text("¿Qué hacemos con tus palabrarios?") },
+        title = { Text("¿Qué hacemos con tus cabezarios?") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    "Tienes palabrarios creados en este móvil. Marca los que quieres añadir a tu cuenta. " +
+                    "Tienes cabezarios creados en este móvil. Marca los que quieres añadir a tu cuenta. " +
                         "Los que no marques se borrarán del móvil.",
                     lineHeight = 20.sp,
                 )
@@ -106,10 +106,10 @@ fun ShareDialog(info: ShareInfo, onDismiss: () -> Unit) {
                         type = "text/plain"
                         putExtra(
                             Intent.EXTRA_TEXT,
-                            "Te comparto mi palabrario \"${info.libraryName}\" de Get Some Head: ${info.link}",
+                            "Te comparto mi cabezario \"${info.libraryName}\" de Get Some Head: ${info.link}",
                         )
                     }
-                    context.startActivity(Intent.createChooser(send, "Compartir palabrario"))
+                    context.startActivity(Intent.createChooser(send, "Compartir cabezario"))
                 })
             }
         },
@@ -131,7 +131,7 @@ fun IncomingDialog(shared: SharedLibrary, signedIn: Boolean, onAccept: () -> Uni
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("${shared.words.size} palabras: $preview", lineHeight = 20.sp)
                 Text(
-                    if (signedIn) "Se añadirá a tu cuenta." else "Se añadirá a tus palabrarios de este móvil.",
+                    if (signedIn) "Se añadirá a tu cuenta." else "Se añadirá a tus cabezarios de este móvil.",
                     fontWeight = FontWeight.SemiBold,
                 )
             }

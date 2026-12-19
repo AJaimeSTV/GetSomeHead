@@ -164,7 +164,7 @@ class Cloud(private val context: Context) {
         if (!doc.exists()) return null
         @Suppress("UNCHECKED_CAST")
         val words = (doc.get("words") as? List<String>).orEmpty()
-        return SharedLibrary(code, doc.getString("name") ?: "Palabrario compartido", words)
+        return SharedLibrary(code, doc.getString("name") ?: "Cabezario compartido", words)
     }
 
     private fun newCode(): String {

@@ -289,7 +289,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         cloud.signOut()
         _user.value = null
         viewModelScope.launch { repository.edit { AccountMerge.afterSignOut(it) } }
-        _message.value = "Sesión cerrada. Tus palabrarios siguen guardados en tu cuenta."
+        _message.value = "Sesión cerrada. Tus cabezarios siguen guardados en tu cuenta."
     }
 
     // ---- Compartir ----
@@ -329,13 +329,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 val shared = cloud.fetchShared(code)
                 if (shared == null) {
-                    _message.value = "No hemos encontrado ese palabrario compartido."
+                    _message.value = "No hemos encontrado ese cabezario compartido."
                 } else {
                     _incoming.value = shared
                 }
             } catch (e: Exception) {
                 Log.w(TAG, "Fallo al abrir enlace", e)
-                _message.value = "No se pudo abrir el palabrario compartido. ¿Hay conexión a internet?"
+                _message.value = "No se pudo abrir el cabezario compartido. ¿Hay conexión a internet?"
             } finally {
                 _busy.value = false
             }
@@ -351,7 +351,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             val name = uniqueName(shared.name, existing)
             val saved = repository.saveLibrary(null, name, shared.words, ownerUid = _user.value?.uid)
             pushToAccount(saved)
-            _message.value = "Palabrario \"$name\" añadido"
+            _message.value = "Cabezario \"$name\" añadido"
         }
     }
 
