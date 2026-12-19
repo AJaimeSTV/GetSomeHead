@@ -33,10 +33,16 @@ enum class Tier(val label: String, val from: Int, val color: Long) {
  */
 data class WordRarity(val tier: Tier, val percentile: Int, val perMillion: Double) {
     companion object {
+        /** CR7 EL BICHO: solo el 0,1 % más raro (decisión de Alberto). */
+        const val CR7_FRACTION = 0.001
+
         fun fromZipf(rankIndex: Int, total: Int, zipf: Double): WordRarity {
-            val p = if (total <= 1) 0 else Math.round(rankIndex * 100.0 / (total - 1)).toInt()
-            // Zipf = log10(veces por cada mil millones de palabras).
-            return WordRarity(Tier.forPercentile(p), p, 10.0.pow(zipf - 3))
+            val q = if (total <= 1) 0.0 else rankIndex.toDouble() / (total - 1)
+            val perMillion = 10.0.pow(zipf - 3) // Zipf = log10(veces por cada mil millones de palabras).
+            if (q >= 1 - CR7_FRACTION) return WordRarity(Tier.CR7, 100, perMillion)
+            // Las demás nunca llegan a 100, igual que en Warcraft Logs.
+            val p = Math.round(q * 100).toInt().coerceAtMost(99)
+            return WordRarity(Tier.forPercentile(p), p, perMillion)
         }
     }
 }

@@ -31,6 +31,17 @@ class RarityAndDefinitionTest {
         assertEquals(2.51, table["pepino"]!!.perMillion, 0.01)
     }
 
+    @Test
+    fun `cr7 solo es el 0,1 por ciento mas raro`() {
+        val n = 14034
+        val table = WordFrequency.parse((0 until n).asSequence().map { "p$it\t${10.0 - it * 0.0005}" })
+        val cr7 = table.values.count { it.tier == Tier.CR7 }
+        assertEquals(15, cr7)
+        assertTrue(table.values.filter { it.tier != Tier.CR7 }.all { it.percentile <= 99 })
+        assertEquals(Tier.LEGENDARIO, table["p${n - 16}"]!!.tier)
+        assertEquals(99, table["p${n - 16}"]!!.percentile)
+    }
+
     private val sample = """
         == {{lengua|es}} ==
         {{pron-graf}}

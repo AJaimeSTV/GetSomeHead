@@ -16,6 +16,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -186,18 +189,15 @@ fun FlippingCalendar(
             }
             if (shown != today) {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-                    Text(
-                        "VOLVER",
-                        color = Palette.Acento,
-                        fontFamily = Inter,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(12.dp))
+                    Box(
+                        Modifier
+                            .size(36.dp)
+                            .clip(CircleShape)
                             .background(Palette.Blanco)
                             .clickable(role = Role.Button, onClickLabel = "Volver a hoy") { goToday() }
-                            .padding(horizontal = 10.dp, vertical = 4.dp),
-                    )
+                            .semantics { contentDescription = "Volver a hoy" },
+                        contentAlignment = Alignment.Center,
+                    ) { Icons.ReturnArrow() }
                 }
             }
         }

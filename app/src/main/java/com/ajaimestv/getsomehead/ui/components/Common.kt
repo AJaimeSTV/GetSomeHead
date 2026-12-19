@@ -185,6 +185,16 @@ object Icons {
         moveTo(5f, 13f); lineTo(5f, 20f); lineTo(19f, 20f); lineTo(19f, 13f)
     }
 
+    /** Flecha que da la vuelta: volver a hoy. */
+    @Composable
+    fun ReturnArrow(color: Color = Palette.Acento, size: Dp = 23.dp) = LineIcon(size, color, 2.8f) {
+        moveTo(8f, 4.5f); lineTo(3.5f, 9f); lineTo(8f, 13.5f)
+        moveTo(3.5f, 9f); lineTo(14f, 9f)
+        cubicTo(17.3f, 9f, 20f, 11.7f, 20f, 15f)
+        cubicTo(20f, 18.3f, 17.3f, 21f, 14f, 21f)
+        lineTo(9f, 21f)
+    }
+
     /** Dibuja un icono definido en una cuadrícula de 24×24. */
     @Composable
     private fun LineIcon(size: Dp, color: Color, strokeWidth: Float, build: Path.() -> Unit) {
