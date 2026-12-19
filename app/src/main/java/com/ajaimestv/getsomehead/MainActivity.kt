@@ -110,6 +110,7 @@ private fun App(pendingCode: String?, onCodeHandled: () -> Unit, vm: MainViewMod
             state,
             onOpenLibraries = { screen = "libraries" },
             onOpenThemes = { screen = "themes" },
+            onRevealed = vm::markRevealed,
             onFillPastDays = vm::fillPastDaysForTesting,
             onClearHistory = vm::clearHistoryForTesting,
             rarity = rarity,

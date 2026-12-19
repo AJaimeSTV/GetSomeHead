@@ -44,7 +44,12 @@ data class AppState(
     val history: Map<String, DailyWord> = emptyMap(),
     /** Tema (aspecto) elegido. */
     val selectedThemeId: String = Themes.DEFAULT_ID,
+    /** Último día en que se arrancó la hoja (la palabra de hoy se ve sin tapar si es hoy). */
+    val revealedDate: String? = null,
 ) {
+    /** La palabra de hoy sigue tapada hasta que se arranca la hoja (primera vez que se abre la app cada día). */
+    val todayHidden: Boolean get() = today != null && revealedDate != today.date
+
     /** La palabra de un día concreto, si la hubo. */
     fun wordOn(date: String): DailyWord? = history[date] ?: today?.takeIf { it.date == date }
 }

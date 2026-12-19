@@ -65,6 +65,7 @@ class ScreenshotTest {
         selectedLibraryId = "general",
         personalLibraries = listOf(clasicos),
         today = DailyWord("2026-12-18", "pepino", "general", "General"),
+        revealedDate = "2026-12-18",
     )
 
     private val navidad = SpecialCatalog(
@@ -81,6 +82,9 @@ class ScreenshotTest {
 
     @Test
     fun temas() = shoot("temas") { ThemesScreen(selectedThemeId = "clasico", onBack = {}, onSelect = {}) }
+
+    @Test
+    fun principalTapada() = shoot("principal-tapada") { HomeScreen(state.copy(revealedDate = null), onOpenLibraries = {}) }
 
     @Test
     fun temaVistaPreviaTapada() = shoot("tema-tapado") {

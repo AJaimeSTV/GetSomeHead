@@ -6,6 +6,7 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -87,8 +88,15 @@ fun TearOffCover(state: RevealState, tier: Tier?, onRevealed: () -> Unit = {}) {
     val fallDistance = with(LocalDensity.current) { 520.dp.toPx() }
     val fallSide = with(LocalDensity.current) { 40.dp.toPx() }
 
+    val reduceMotion = rememberReduceMotion()
+
     fun start() {
         if (state.phase != RevealPhase.HIDDEN) return
+        if (reduceMotion) {
+            state.phase = RevealPhase.REVEALED
+            onRevealed()
+            return
+        }
         state.phase = RevealPhase.TENSION
         job = scope.launch {
             val wait = (1000 * waitFactor(tier)).toLong()
@@ -109,17 +117,8 @@ fun TearOffCover(state: RevealState, tier: Tier?, onRevealed: () -> Unit = {}) {
         }
     }
 
-    Column(
+    CoverSheet(
         Modifier
-            // La hoja ocupa todo el ancho de la tarjeta (fuera del margen de los textos) y hasta abajo.
-            .layout { measurable, constraints ->
-                val side = 20.dp.roundToPx()
-                val bottom = 8.dp.roundToPx()
-                val w = constraints.maxWidth + 2 * side
-                val h = constraints.maxHeight + bottom
-                val placeable = measurable.measure(Constraints.fixed(w, h))
-                layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(-side, 0) }
-            }
             .graphicsLayer {
                 val f = fall.value
                 transformOrigin = TransformOrigin(0.06f, 0f)
@@ -129,6 +128,16 @@ fun TearOffCover(state: RevealState, tier: Tier?, onRevealed: () -> Unit = {}) {
                 translationY = fallDistance * f
                 alpha = 1f - f
             }
+            .clickable(role = Role.Button, onClickLabel = "Arrancar la hoja para ver la palabra") { start() },
+    )
+}
+
+/** El papel que tapa la palabra (quieto). */
+@Composable
+fun CoverSheet(modifier: Modifier = Modifier) {
+    Column(
+        modifier
+            .fillMaxSize()
             .background(CoverPaper)
             .drawBehind {
                 drawRect(Color.Black.copy(alpha = 0.08f), topLeft = Offset(0f, -4.dp.toPx()), size = Size(size.width, 4.dp.toPx()))
@@ -137,30 +146,62 @@ fun TearOffCover(state: RevealState, tier: Tier?, onRevealed: () -> Unit = {}) {
                     pathEffect = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 6.dp.toPx())),
                 )
             }
-            .clickable(role = Role.Button, onClickLabel = "Arrancar la hoja para ver la palabra") { start() }
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("cabeza de…", color = CoverText, fontFamily = Inter, fontSize = 30.sp, lineHeight = 34.sp)
+        Text("cabeza de…", color = CoverText, fontFamily = Inter, fontSize = 30.sp, lineHeight = 34.sp, maxLines = 1)
         Text("PULSA PARA ARRANCAR", color = Palette.Tinta, fontFamily = Anton, fontSize = 34.sp, lineHeight = 38.sp, textAlign = TextAlign.Center)
         Text("la hoja de hoy esconde tu palabra", color = CoverText, fontFamily = Inter, fontSize = 15.sp, textAlign = TextAlign.Center)
     }
 }
 
-/** Confeti para las palabras Legendarias y CR7, y el sello ¡SIUUU! para CR7. Se pinta una vez y acaba. */
+/** ¿Ha pedido el usuario quitar animaciones en Android? Entonces se revela sin animación. */
+@Composable
+fun rememberReduceMotion(): Boolean {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    return remember {
+        android.provider.Settings.Global.getFloat(
+            context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f,
+        ) == 0f
+    }
+}
+
+/** Sello ¡SIUUU! de CR7 EL BICHO: rojo, pequeño y algo girado; entra cayendo desde grande. */
+@Composable
+fun SiuStamp(k: Float = 1f, modifier: Modifier = Modifier) {
+    val stamp = remember { Animatable(0f) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        delay(350)
+        stamp.animateTo(1f, tween(600, easing = CubicBezierEasing(0.2f, 1.5f, 0.4f, 1f)))
+    }
+    Text(
+        "¡SIUUU!",
+        color = Palette.Acento,
+        fontFamily = Anton,
+        fontSize = 18.sp * k,
+        lineHeight = 22.sp * k,
+        maxLines = 1,
+        modifier = modifier
+            .graphicsLayer {
+                val s = stamp.value
+                scaleX = 3f - 2f * s
+                scaleY = 3f - 2f * s
+                rotationZ = -10f
+                alpha = s.coerceIn(0f, 1f)
+            }
+            .border(2.5.dp, Palette.Acento, RoundedCornerShape(6.dp))
+            .background(Palette.Papel, RoundedCornerShape(6.dp))
+            .padding(horizontal = 6.dp),
+    )
+}
+
+/** Confeti para las palabras Legendarias y CR7. Se pinta una vez y acaba. */
 @Composable
 fun RevealCelebration(tier: Tier?, modifier: Modifier = Modifier) {
     if (tier == null || tier < Tier.LEGENDARIO) return
     val progress = remember { Animatable(0f) }
-    val stamp = remember { Animatable(0f) }
-    androidx.compose.runtime.LaunchedEffect(Unit) {
-        launch { progress.animateTo(1f, tween(1800)) }
-        if (tier == Tier.CR7) {
-            delay(350)
-            stamp.animateTo(1f, tween(600, easing = CubicBezierEasing(0.2f, 1.5f, 0.4f, 1f)))
-        }
-    }
+    androidx.compose.runtime.LaunchedEffect(Unit) { progress.animateTo(1f, tween(1800)) }
     val colors = listOf(Color(tier.color), Palette.Acento, Palette.Tinta, Color(tier.color))
     Box(modifier.fillMaxSize()) {
         Canvas(Modifier.fillMaxSize()) {
@@ -180,26 +221,6 @@ fun RevealCelebration(tier: Tier?, modifier: Modifier = Modifier) {
                     )
                 }
             }
-        }
-        if (tier == Tier.CR7 && stamp.value > 0f) {
-            Text(
-                "¡SIUUU!",
-                color = Palette.Acento,
-                fontFamily = Anton,
-                fontSize = 30.sp,
-                fontWeight = FontWeight.Normal,
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .graphicsLayer {
-                        val s = stamp.value
-                        scaleX = 3f - 2f * s
-                        scaleY = 3f - 2f * s
-                        rotationZ = -10f
-                        alpha = s.coerceIn(0f, 1f)
-                    }
-                    .background(Palette.Papel, RoundedCornerShape(8.dp))
-                    .padding(horizontal = 10.dp),
-            )
         }
     }
 }

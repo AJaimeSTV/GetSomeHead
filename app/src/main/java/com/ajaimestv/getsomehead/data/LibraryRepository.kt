@@ -66,7 +66,9 @@ class LibraryRepository private constructor(private val context: Context) {
     }
 
     /** SOLO PARA PRUEBAS: olvida todas las palabras salidas (historial, hoy y usadas). */
-    suspend fun clearHistory() = update { it.copy(today = null, history = emptyMap(), usedWords = emptyMap()) }
+    suspend fun clearHistory() = update { it.copy(today = null, history = emptyMap(), usedWords = emptyMap(), revealedDate = null) }
+
+    suspend fun markRevealed(date: String) = update { it.copy(revealedDate = date) }
 
     /** Junta el historial guardado en la cuenta con el del móvil. */
     suspend fun mergeHistory(remote: Map<String, DailyWord>) = update { WordOfTheDay.mergeHistory(it, remote) }

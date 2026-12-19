@@ -1,5 +1,7 @@
 package com.ajaimestv.getsomehead.ui.components
 
+import com.ajaimestv.getsomehead.data.Tier
+import androidx.compose.runtime.LaunchedEffect
 import com.ajaimestv.getsomehead.data.DailyWord
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
@@ -75,10 +77,28 @@ fun FlippingCalendar(
     modifier: Modifier = Modifier,
     rarityOf: (DailyWord) -> WordRarity? = { null },
     onInfo: ((String) -> Unit)? = null,
+    /** La palabra de hoy aún no se ha revelado: la tapa la hoja que se arranca. */
+    hideToday: Boolean = false,
+    onRevealed: () -> Unit = {},
 ) {
+    // Se acaba de arrancar la hoja de hoy (para el "pop" de la etiqueta, el sello y el confeti).
+    var justRevealed by remember { mutableStateOf(false) }
     fun dataFor(date: LocalDate): CalendarCardData {
         val daily = state.wordOn(date.toString())
-        return CalendarCardData.forDate(date, daily, today).copy(rarity = daily?.let(rarityOf))
+        return CalendarCardData.forDate(date, daily, today)
+            .copy(rarity = daily?.let(rarityOf), hidden = hideToday && date == today && daily != null)
+    }
+    val reveal = rememberRevealState(today)
+    val todayTier = state.wordOn(today.toString())?.let(rarityOf)?.tier
+    val shake = remember { Animatable(0f) }
+    LaunchedEffect(justRevealed) {
+        if (justRevealed && todayTier != null && todayTier >= Tier.LEGENDARIO) {
+            repeat(2) {
+                shake.animateTo(-8f, tween(40))
+                shake.animateTo(8f, tween(80))
+                shake.animateTo(0f, tween(40))
+            }
+        }
     }
     var shownText by rememberSaveable { mutableStateOf(today.toString()) }
     val shown = LocalDate.parse(shownText)
@@ -140,8 +160,10 @@ fun FlippingCalendar(
 
     val swipeThreshold = with(LocalDensity.current) { 48.dp.toPx() }
 
+    Box(modifier.graphicsLayer { translationX = shake.value * density }) {
     Column(
-        modifier
+        Modifier
+            .fillMaxSize()
             .clip(RoundedCornerShape(20.dp))
             .background(Palette.Papel)
             // Que el gesto de "atrás" de Android no se coma los deslizamientos laterales.
@@ -217,9 +239,19 @@ fun FlippingCalendar(
         } else {
             Crossfade(targetState = shown, animationSpec = tween(300), modifier = pageModifier, label = "dia") { date ->
                 val data = dataFor(date)
-                CalendarPage(data, Modifier.fillMaxSize(), onInfo = onInfo?.let { info -> { info(data.word) } })
+                CalendarPage(
+                    data,
+                    Modifier.fillMaxSize(),
+                    onInfo = onInfo?.let { info -> { info(data.word) } },
+                    cover = if (data.hidden) ({
+                        TearOffCover(reveal, data.rarity?.tier) { justRevealed = true; onRevealed() }
+                    }) else null,
+                    justRevealed = justRevealed && date == today,
+                )
             }
         }
+    }
+    if (justRevealed && shown == today) RevealCelebration(todayTier)
     }
 }
 

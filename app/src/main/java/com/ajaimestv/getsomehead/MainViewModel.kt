@@ -215,6 +215,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { _themeSample.value = repository.sampleWord() }
     }
 
+    fun markRevealed() {
+        val date = state.value.today?.date ?: return
+        viewModelScope.launch { repository.markRevealed(date) }
+    }
+
     fun selectTheme(id: String) {
         if (Themes.byId(id)?.ready != true) return
         viewModelScope.launch { repository.selectTheme(id) }

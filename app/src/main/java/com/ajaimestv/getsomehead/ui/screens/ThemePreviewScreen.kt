@@ -95,6 +95,7 @@ fun ThemePreviewScreen(
                     data,
                     Modifier.weight(1f),
                     cover = { TearOffCover(reveal, rarity?.tier) },
+                    justRevealed = reveal.phase == RevealPhase.REVEALED,
                 )
             }
             if (reveal.phase == RevealPhase.REVEALED) RevealCelebration(rarity?.tier)

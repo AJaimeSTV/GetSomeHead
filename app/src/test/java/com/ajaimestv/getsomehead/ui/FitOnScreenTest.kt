@@ -36,7 +36,7 @@ class FitOnScreenTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private fun check(word: String, name: String) {
-        val state = AppState(today = DailyWord("2026-12-18", word, "general", "Clásicos del grupo de amigos"))
+        val state = AppState(today = DailyWord("2026-12-18", word, "general", "Clásicos del grupo de amigos"), revealedDate = "2026-12-18")
         compose.setContent {
             GetSomeHeadTheme {
                 HomeScreen(

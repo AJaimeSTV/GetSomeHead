@@ -45,6 +45,7 @@ fun HomeScreen(
     state: AppState,
     onOpenLibraries: () -> Unit,
     onOpenThemes: () -> Unit = {},
+    onRevealed: () -> Unit = {},
     onFillPastDays: () -> Unit = {},
     onClearHistory: () -> Unit = {},
     rarity: Map<String, WordRarity> = emptyMap(),
@@ -75,6 +76,8 @@ fun HomeScreen(
             today = state.today?.date?.let(LocalDate::parse) ?: WordOfTheDay.todayInMadrid(),
             modifier = Modifier.fillMaxWidth().weight(1f),
             rarityOf = { WordRarity.of(it, rarity) },
+            hideToday = state.todayHidden,
+            onRevealed = onRevealed,
             onInfo = onInfo,
         )
         Spacer(Modifier.height(14.dp))
