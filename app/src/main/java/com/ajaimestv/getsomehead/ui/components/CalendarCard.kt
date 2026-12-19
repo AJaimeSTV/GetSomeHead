@@ -49,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.text.SpanStyle
@@ -145,7 +146,8 @@ fun MonthBand(modifier: Modifier = Modifier, content: @Composable BoxScope.() ->
             modifier
                 .fillMaxWidth()
                 .background(style.band)
-                .padding(vertical = 14.dp, horizontal = 20.dp),
+                // Mismo alto que la franja navideña (36 + texto + 14), con el mes centrado.
+                .padding(vertical = 25.dp, horizontal = 20.dp),
             contentAlignment = Alignment.Center,
         ) { content() }
         return
@@ -197,23 +199,11 @@ fun CalendarPage(
         // Abajo se deja hueco para el botón "?" cuando lo hay.
         val bottomGap = if (showInfo) 46.dp * k else 8.dp * k
         Column(Modifier.fillMaxSize().padding(start = 20.dp, end = 20.dp, bottom = bottomGap)) {
-            // Número del día y día de la semana, con línea discontinua debajo (y la cuenta atrás en Navidad)
+            // Número del día y día de la semana (y la cuenta atrás en Navidad)
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .weight(1f)
-                    .drawBehind {
-                        // Mientras la hoja tapa la palabra la línea no se ve (se juntaría con la de la hoja).
-                        if (data.hidden) return@drawBehind
-                        val y = size.height - 1.dp.toPx()
-                        drawLine(
-                            Palette.Separador,
-                            Offset(0f, y),
-                            Offset(size.width, y),
-                            strokeWidth = 2.dp.toPx(),
-                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 6.dp.toPx())),
-                        )
-                    },
+                    .weight(1f),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp * k, Alignment.CenterVertically),
             ) {
@@ -307,6 +297,19 @@ fun CalendarPage(
             Box(Modifier.fillMaxSize().padding(top = (maxHeight - bottomGap) / 3)) {
                 if (cover != null) cover() else if (style.christmas) GiftSheet() else CoverSheet()
             }
+        }
+        // La línea de puntos es de la tarjeta (no de la hoja): siempre visible, por encima de la hoja,
+        // y es la única separación entre la fecha y la palabra.
+        val lineY = (maxHeight - bottomGap) / 3
+        Canvas(Modifier.fillMaxSize()) {
+            val y = lineY.toPx() - 3.dp.toPx()
+            drawLine(
+                Palette.Separador,
+                Offset(20.dp.toPx(), y),
+                Offset(size.width - 20.dp.toPx(), y),
+                strokeWidth = 2.dp.toPx(),
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 6.dp.toPx())),
+            )
         }
     }
 }

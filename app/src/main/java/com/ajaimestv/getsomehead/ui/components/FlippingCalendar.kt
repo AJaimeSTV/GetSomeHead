@@ -7,6 +7,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
@@ -59,6 +60,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import kotlin.math.abs
+
+/** Cuántas hojas se pasan como mucho al volver a hoy. */
+private const val MaxRealPages = 12L
 
 /** Un paso de hoja en curso: de qué día a qué día, y si va hacia delante. */
 private data class Flip(val from: LocalDate, val to: LocalDate, val forward: Boolean)
@@ -152,13 +156,49 @@ fun FlippingCalendar(
         shownText = target.toString()
     }
 
+    val reduceMotion = rememberReduceMotion()
+
+    /**
+     * Volver a hoy: las hojas pasan rápido una tras otra hasta llegar a hoy (Alberto, 19/12).
+     * Hasta [MaxRealPages] días se pasan todas las hojas de verdad; si hay más, se pasan
+     * [MaxRealPages] hojas repartidas por el camino (cada una es un día real) y la última, hoy.
+     */
     fun goToday() {
         val from = LocalDate.parse(shownText)
         val now = currentToday
         flipJob?.cancel()
         flip = null
         monthDirection = if (now.isAfter(from)) 1 else -1
-        shownText = now.toString()
+        val days = java.time.temporal.ChronoUnit.DAYS.between(from, now)
+        if (reduceMotion || days <= 0L) {
+            shownText = now.toString()
+            return
+        }
+        val steps: List<LocalDate> = if (days <= MaxRealPages) {
+            (1..days).map { from.plusDays(it) }
+        } else {
+            (1..MaxRealPages).map { i -> from.plusDays(Math.round(days.toDouble() * i / MaxRealPages)) }.distinct()
+        }
+        // Cada hoja más rápida cuantas más hay; la última se posa más despacio.
+        val fast = (700 / steps.size).coerceIn(55, 180)
+        flipJob = scope.launch {
+            var prev = from
+            try {
+                for ((i, date) in steps.withIndex()) {
+                    val last = i == steps.lastIndex
+                    flip = Flip(prev, date, forward = true)
+                    shownText = date.toString()
+                    progress.snapTo(0f)
+                    progress.animateTo(
+                        1f,
+                        tween(durationMillis = if (last) 280 else fast, easing = if (last) FastOutSlowInEasing else LinearEasing),
+                    )
+                    prev = date
+                }
+            } finally {
+                if (flipJob == coroutineContext[Job]) flip = null
+            }
+        }
     }
 
     val swipeThreshold = with(LocalDensity.current) { 48.dp.toPx() }
