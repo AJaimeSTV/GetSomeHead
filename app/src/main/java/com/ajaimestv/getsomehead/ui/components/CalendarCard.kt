@@ -198,7 +198,8 @@ fun CalendarPage(data: CalendarCardData, modifier: Modifier = Modifier, onInfo: 
                 // La palabra ocupa solo el hueco que dejan los demás textos, así nunca los echa fuera.
                 WordText(
                     data.word,
-                    data.rarity.takeIf { data.note == null },
+                    // El tier Común va sin borde (decisión de Alberto).
+                    data.rarity?.takeIf { data.note == null && it.tier != Tier.COMUN },
                     Modifier.weight(1f, fill = false),
                 )
                 if (data.note != null) {
