@@ -230,7 +230,9 @@ fun CalendarPage(
             Column(
                 Modifier.fillMaxSize().padding(top = 6.dp * k),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
+                // "cabeza de" arriba y rareza/cabezario abajo, siempre en el mismo sitio y tamaño;
+                // solo la palabra cambia de tamaño en el hueco de en medio (Alberto, 19/12).
+                verticalArrangement = Arrangement.Top,
             ) {
                 Text("cabeza de", color = Color4A, fontFamily = Inter, fontSize = 32.sp * k, lineHeight = 35.sp * k, maxLines = 1)
                 // La palabra ocupa solo el hueco que dejan los demás textos, así nunca los echa fuera.
@@ -238,7 +240,7 @@ fun CalendarPage(
                     data.word,
                     // El tier Común va sin borde (decisión de Alberto).
                     data.rarity?.takeIf { data.note == null && it.tier != Tier.COMUN },
-                    Modifier.weight(1f, fill = false),
+                    Modifier.weight(1f),
                 )
                 // Debajo de la palabra: tier y percentil, y después "del cabezario X" (Alberto, 19/12).
                 if (data.note == null && data.rarity != null) {
