@@ -1,4 +1,4 @@
-# Cabezalendario
+# Get Some Head
 
 App de Android para el grupo de amigos: cada día te da una palabra para completar **"cabeza de…"**.
 

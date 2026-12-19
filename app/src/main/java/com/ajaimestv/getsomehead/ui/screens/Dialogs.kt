@@ -106,7 +106,7 @@ fun ShareDialog(info: ShareInfo, onDismiss: () -> Unit) {
                         type = "text/plain"
                         putExtra(
                             Intent.EXTRA_TEXT,
-                            "Te comparto mi cabezario \"${info.libraryName}\" de Cabezalendario: ${info.link}",
+                            "Te comparto mi cabezario \"${info.libraryName}\" de Get Some Head: ${info.link}",
                         )
                     }
                     context.startActivity(Intent.createChooser(send, "Compartir cabezario"))

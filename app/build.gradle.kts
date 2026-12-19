@@ -21,8 +21,8 @@ android {
         applicationId = "com.ajaimestv.getsomehead"
         minSdk = 26
         targetSdk = 36
-        versionCode = 15
-        versionName = "0.9.0"
+        versionCode = 16
+        versionName = "0.8.3"
     }
 
     signingConfigs {

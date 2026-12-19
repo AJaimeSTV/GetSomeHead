@@ -42,7 +42,6 @@ import com.ajaimestv.getsomehead.ui.components.AccentButton
 import com.ajaimestv.getsomehead.ui.components.FlippingCalendar
 import com.ajaimestv.getsomehead.ui.components.Icons
 import com.ajaimestv.getsomehead.ui.components.Logo
-import com.ajaimestv.getsomehead.ui.components.LogoHeightRatio
 import com.ajaimestv.getsomehead.ui.theme.Palette
 import java.time.LocalDate
 
@@ -81,7 +80,7 @@ fun HomeScreen(
                 .pointerInput(Unit) { detectTapGestures(onLongPress = { askFill = true }) },
         ) {
             // En pantallas bajitas el título se hace un poco más pequeño para dejar sitio a la hoja.
-            Logo(width = minOf(maxWidth, LocalConfiguration.current.screenHeightDp.dp * (if (LocalConfiguration.current.screenHeightDp < 700) 0.14f else 0.2f) / LogoHeightRatio))
+            Logo(width = minOf(maxWidth, LocalConfiguration.current.screenHeightDp.dp * 0.5f))
         }
         Spacer(Modifier.height(if (LocalConfiguration.current.screenHeightDp < 700) 16.dp else 28.dp))
         FlippingCalendar(

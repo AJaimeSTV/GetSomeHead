@@ -78,18 +78,6 @@ class ScreenshotTest {
     }
 
     @Test
-    fun titulosOtrosAnios() = shoot("titulo-anios") {
-        Column(
-            Modifier.background(com.ajaimestv.getsomehead.ui.theme.Palette.Fondo).padding(20.dp),
-            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(24.dp),
-        ) {
-            com.ajaimestv.getsomehead.ui.components.Logo(350.dp, year = 2026)
-            com.ajaimestv.getsomehead.ui.components.Logo(350.dp, year = 2031)
-            com.ajaimestv.getsomehead.ui.components.Logo(200.dp, year = 2111)
-        }
-    }
-
-    @Test
     fun principal() = shoot("principal") { HomeScreen(state, onOpenLibraries = {}) }
 
     @Test
