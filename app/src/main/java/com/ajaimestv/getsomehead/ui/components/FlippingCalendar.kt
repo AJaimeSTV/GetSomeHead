@@ -211,6 +211,7 @@ fun FlippingCalendar(
                 forward = current.forward,
                 progress = progress.value,
                 modifier = pageModifier,
+                showInfo = onInfo != null,
             )
         } else {
             Crossfade(targetState = shown, animationSpec = tween(300), modifier = pageModifier, label = "dia") { date ->
@@ -227,13 +228,23 @@ fun FlippingCalendar(
  * baja y se posa encima de [from].
  */
 @Composable
-fun FlipPages(from: CalendarCardData, to: CalendarCardData, forward: Boolean, progress: Float, modifier: Modifier = Modifier) {
+fun FlipPages(
+    from: CalendarCardData,
+    to: CalendarCardData,
+    forward: Boolean,
+    progress: Float,
+    modifier: Modifier = Modifier,
+    showInfo: Boolean = false,
+) {
+    // Las hojas que se pasan se dibujan igual que la hoja quieta (con el hueco del botón "?"),
+    // para que la palabra no cambie de tamaño al terminar de pasar la hoja.
+    val info: (() -> Unit)? = if (showInfo) ({}) else null
     val under = if (forward) to else from
     val over = if (forward) from else to
     // Ángulo de la hoja que se mueve: 0 = plana, 100 = ya se ha ido hacia arriba (hacia el fondo).
     val angle = if (forward) 100f * progress else 100f * (1f - progress)
     Box(modifier.fillMaxWidth()) {
-        CalendarPage(under, Modifier.fillMaxSize())
+        CalendarPage(under, Modifier.fillMaxSize(), onInfo = info)
         // Sombra sobre la hoja de debajo mientras la otra la tapa.
         Box(
             Modifier
@@ -250,6 +261,7 @@ fun FlipPages(from: CalendarCardData, to: CalendarCardData, forward: Boolean, pr
                     cameraDistance = 14f * density
                     alpha = if (angle > 88f) 0f else 1f
                 },
+            onInfo = info,
         )
     }
 }

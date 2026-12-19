@@ -23,6 +23,7 @@ import androidx.glance.layout.fillMaxSize
 import com.ajaimestv.getsomehead.MainActivity
 import com.ajaimestv.getsomehead.data.LibraryRepository
 import com.ajaimestv.getsomehead.data.WordOfTheDay
+import com.ajaimestv.getsomehead.data.WordFrequency
 import com.ajaimestv.getsomehead.ui.components.CalendarCardData
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -37,7 +38,9 @@ class WordWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val repository = LibraryRepository.get(context)
         repository.refresh()
-        val data = CalendarCardData.from(repository.state.value.today, WordOfTheDay.todayInMadrid())
+        val today = repository.state.value.today
+        val rarity = today?.let { WordFrequency.load(context)[it.word.lowercase()] }
+        val data = CalendarCardData.from(today, WordOfTheDay.todayInMadrid()).copy(rarity = rarity)
         scheduleMidnightUpdate(context)
 
         provideContent {

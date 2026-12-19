@@ -56,7 +56,6 @@ fun LibrariesScreen(
     onSignIn: () -> Unit = {},
     onSignOut: () -> Unit = {},
     onShare: (String) -> Unit = {},
-    onEnterCode: () -> Unit = {},
 ) {
     val numbers = NumberFormat.getIntegerInstance(Locale.forLanguageTag("es-ES"))
     Column(
@@ -74,9 +73,9 @@ fun LibrariesScreen(
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Spacer(Modifier.height(8.dp))
-                    Text("LIBRERÍAS", color = Palette.Papel, fontFamily = Anton, fontSize = 64.sp, lineHeight = 64.sp)
+                    Text("CABEZARIOS", color = Palette.Papel, fontFamily = Anton, fontSize = 64.sp, lineHeight = 64.sp)
                     Text(
-                        "La palabra de cada día sale al azar de la librería que elijas. Solo puede haber una activa.",
+                        "La palabra de cada día sale al azar del cabezario que elijas. Solo puede haber uno activo.",
                         color = Palette.TextoSuave,
                         fontFamily = Inter,
                         fontSize = 17.sp,
@@ -96,7 +95,7 @@ fun LibrariesScreen(
             items(state.personalLibraries, key = { it.id }) { library ->
                 LibraryRow(
                     name = library.name,
-                    detail = "Tuya · ${numbers.format(library.words.size)} " +
+                    detail = "Tuyo · ${numbers.format(library.words.size)} " +
                         if (library.words.size == 1) "palabra" else "palabras",
                     selected = state.selectedLibraryId == library.id,
                     onSelect = { onSelect(library.id) },
@@ -104,21 +103,10 @@ fun LibrariesScreen(
                     onShare = { onShare(library.id) },
                 )
             }
-            item {
-                Text(
-                    "¿Te han pasado un código? Añadir librería",
-                    color = Palette.Papel, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 16.sp,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .clickable(role = Role.Button, onClick = onEnterCode)
-                        .padding(vertical = 14.dp, horizontal = 4.dp),
-                )
-            }
             item { AccountCard(user, cloudAvailable, onSignIn, onSignOut) }
             item {
                 Text(
-                    "La librería General usa el diccionario de FreeLing (IULA, Universitat Pompeu Fabra), " +
+                    "El cabezario General usa el diccionario de FreeLing (IULA, Universitat Pompeu Fabra), " +
                         "con licencia LGPLLR.",
                     color = Palette.TextoSuave,
                     fontFamily = Inter,
@@ -129,7 +117,7 @@ fun LibrariesScreen(
             }
         }
         Spacer(Modifier.height(12.dp))
-        AccentButton("+ Crear librería", onCreate)
+        AccentButton("+ Crear cabezario", onCreate)
     }
 }
 
@@ -204,7 +192,7 @@ private fun AccountCard(user: CloudUser?, available: Boolean, onSignIn: () -> Un
         if (user == null) {
             Text("Tu cuenta", color = Palette.Papel, fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 18.sp)
             Text(
-                "Opcional. Guarda tus librerías en tu cuenta de Google para no perderlas al cambiar de móvil.",
+                "Opcional. Guarda tus cabezarios en tu cuenta de Google para no perderlos al cambiar de móvil.",
                 color = Palette.TextoSuave, fontFamily = Inter, fontSize = 15.sp, lineHeight = 20.sp,
             )
             Row(

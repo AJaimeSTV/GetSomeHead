@@ -6,6 +6,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import org.junit.Assert.assertEquals
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -49,7 +52,7 @@ class CalendarGestureTest {
     private fun show() {
         compose.setContent {
             GetSomeHeadTheme {
-                FlippingCalendar(state, today, Modifier.fillMaxSize().testTag("calendario"))
+                FlippingCalendar(state, today, Modifier.fillMaxSize().testTag("calendario"), onInfo = {})
             }
         }
     }
@@ -123,5 +126,20 @@ class CalendarGestureTest {
         compose.mainClock.advanceTimeBy(1_000)
         assertShows("14", "pepino")
         compose.onNodeWithContentDescription("Volver a hoy").assertDoesNotExist()
+    }
+
+    @Test
+    fun `la palabra no cambia de tamaño al terminar de pasar la hoja`() {
+        show()
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithTag("calendario").performTouchInput { swipeDown() }
+        compose.mainClock.advanceTimeBy(250)
+        val during = compose.onAllNodesWithText("BOTIJO", useUnmergedTree = true)[0].getUnclippedBoundsInRoot()
+        compose.mainClock.advanceTimeBy(2_000)
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        val after = compose.onAllNodesWithText("BOTIJO", useUnmergedTree = true)[0].getUnclippedBoundsInRoot()
+        assertEquals(during.right - during.left, after.right - after.left)
+        assertEquals(during.bottom - during.top, after.bottom - after.top)
     }
 }

@@ -76,7 +76,7 @@ fun HomeScreen(
             onInfo = onInfo,
         )
         Spacer(Modifier.height(14.dp))
-        AccentButton("Librerías", onOpenLibraries, leading = { Icons.Books() })
+        AccentButton("Cabezarios", onOpenLibraries, leading = { Icons.Books() })
     }
 
     if (askFill) {
@@ -85,7 +85,7 @@ fun HomeScreen(
             title = { Text("Opciones de prueba") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("Rellenar: elige una palabra para cada día de este año que aún no la tenga, de la librería seleccionada.")
+                    Text("Rellenar: elige una palabra para cada día de este año que aún no la tenga, del cabezario seleccionado.")
                     Text("Borrar: quita las palabras de todos los días, en el móvil y en tu cuenta, para empezar de cero.")
                 }
             },

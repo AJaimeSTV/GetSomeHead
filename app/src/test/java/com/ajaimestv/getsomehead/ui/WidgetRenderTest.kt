@@ -4,6 +4,8 @@ import android.graphics.Bitmap
 import androidx.test.core.app.ApplicationProvider
 import com.ajaimestv.getsomehead.ui.components.CalendarCardData
 import com.ajaimestv.getsomehead.widget.CardRenderer
+import com.ajaimestv.getsomehead.data.Tier
+import com.ajaimestv.getsomehead.data.WordRarity
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -31,5 +33,8 @@ class WidgetRenderTest {
         save("widget-4x2", 330f, 170f)
         save("widget-4x1", 330f, 80f)
         save("widget-2x2-larga", 160f, 170f, data.copy(word = "electrodoméstico"))
+        save("widget-2x2-epica", 160f, 170f, data.copy(rarity = WordRarity(Tier.EPICA, 82, 2.5)))
+        save("widget-4x2-cr7", 330f, 170f, data.copy(rarity = WordRarity(Tier.CR7, 100, 0.3)))
+        save("widget-4x1-mitico", 330f, 80f, data.copy(rarity = WordRarity(Tier.MITICO, 96, 0.5)))
     }
 }

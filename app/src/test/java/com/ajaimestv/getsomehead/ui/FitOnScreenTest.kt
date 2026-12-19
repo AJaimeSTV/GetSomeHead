@@ -49,16 +49,16 @@ class FitOnScreenTest {
         }
         compose.waitForIdle()
         val screen = compose.onRoot().getUnclippedBoundsInRoot()
-        val button = compose.onNodeWithText("Librerías", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val button = compose.onNodeWithText("Cabezarios", useUnmergedTree = true).getUnclippedBoundsInRoot()
         assertTrue("el botón se sale", button.bottom <= screen.bottom + Dp(0.5f))
         // Todo lo de la hoja tiene que quedar por encima del botón Librerías.
-        for (text in listOf("percentil 100 · 0,3 por millón", "CR7 EL BICHO", "de la librería")) {
+        for (text in listOf("percentil 100 · 0,3 por millón", "CR7 EL BICHO", "del cabezario")) {
             val bounds = compose.onNodeWithText(text, substring = true, useUnmergedTree = true).getUnclippedBoundsInRoot()
             assertTrue("\"$text\" se sale: ${bounds.bottom} > ${button.top}", bounds.bottom <= button.top)
         }
         // Y la palabra se tiene que ver grande (al menos 40 dp de alto) y encima de la librería.
         val wordBounds = compose.onAllNodesWithText(word.uppercase(), useUnmergedTree = true)[0].getUnclippedBoundsInRoot()
-        val library = compose.onNodeWithText("de la librería", substring = true, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val library = compose.onNodeWithText("del cabezario", substring = true, useUnmergedTree = true).getUnclippedBoundsInRoot()
         assertTrue("la palabra es muy pequeña: ${(wordBounds.bottom - wordBounds.top)}", (wordBounds.bottom - wordBounds.top) >= Dp(40f))
         assertTrue("la palabra pisa la librería", wordBounds.bottom <= library.top + Dp(1f))
         compose.activity.window.decorView.captureRoboImage("build/outputs/roborazzi/$name.png")

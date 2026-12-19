@@ -53,12 +53,12 @@ fun MergeDialog(request: MergeRequest, onConfirm: (Set<String>) -> Unit, onCance
     var keep by rememberSaveable { mutableStateOf(request.local.map { it.id }.toSet()) }
     AlertDialog(
         onDismissRequest = onCancel,
-        title = { Text("¿Qué hacemos con tus librerías?") },
+        title = { Text("¿Qué hacemos con tus cabezarios?") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    "Tienes librerías creadas en este móvil. Marca las que quieres añadir a tu cuenta. " +
-                        "Las que no marques se borrarán del móvil.",
+                    "Tienes cabezarios creados en este móvil. Marca los que quieres añadir a tu cuenta. " +
+                        "Los que no marques se borrarán del móvil.",
                     lineHeight = 20.sp,
                 )
                 request.local.forEach { library ->
@@ -99,19 +99,17 @@ fun ShareDialog(info: ShareInfo, onDismiss: () -> Unit) {
         title = { Text("Compartir \"${info.libraryName}\"") },
         text = {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text("Que tu amigo escanee el QR con la cámara, escriba el código en la app o le envías el enlace.", lineHeight = 20.sp)
+                Text("Que tu amigo escanee el QR con la cámara, o envíale el enlace.", lineHeight = 20.sp)
                 QrCode(info.link, Modifier.size(200.dp))
-                Text("Código", color = Palette.TextoSuave, fontSize = 14.sp)
-                Text(info.code, color = Palette.Papel, fontFamily = Anton, fontSize = 40.sp, letterSpacing = 4.sp)
                 AccentButton("Enviar enlace", onClick = {
                     val send = Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"
                         putExtra(
                             Intent.EXTRA_TEXT,
-                            "Te comparto mi librería \"${info.libraryName}\" de Get Some Head: ${info.link}",
+                            "Te comparto mi cabezario \"${info.libraryName}\" de Get Some Head: ${info.link}",
                         )
                     }
-                    context.startActivity(Intent.createChooser(send, "Compartir librería"))
+                    context.startActivity(Intent.createChooser(send, "Compartir cabezario"))
                 })
             }
         },
@@ -133,7 +131,7 @@ fun IncomingDialog(shared: SharedLibrary, signedIn: Boolean, onAccept: () -> Uni
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("${shared.words.size} palabras: $preview", lineHeight = 20.sp)
                 Text(
-                    if (signedIn) "Se añadirá a tu cuenta." else "Se añadirá a tus librerías de este móvil.",
+                    if (signedIn) "Se añadirá a tu cuenta." else "Se añadirá a tus cabezarios de este móvil.",
                     fontWeight = FontWeight.SemiBold,
                 )
             }
@@ -155,47 +153,6 @@ fun MessageDialog(text: String, onDismiss: () -> Unit) {
         confirmButton = { TextButton(onClick = onDismiss) { Text("Vale", color = Palette.Acento) } },
         containerColor = Palette.Superficie,
         textContentColor = Palette.Papel,
-    )
-}
-
-/** Escribir a mano el código de una librería que te han compartido. */
-@Composable
-fun EnterCodeDialog(onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
-    var code by rememberSaveable { mutableStateOf("") }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Añadir con un código") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Escribe el código que te ha pasado tu amigo.", lineHeight = 20.sp)
-                OutlinedTextField(
-                    value = code,
-                    onValueChange = { code = it.take(12) },
-                    placeholder = { Text("ABC-123") },
-                    singleLine = true,
-                    textStyle = TextStyle(fontFamily = Anton, fontSize = 28.sp, letterSpacing = 3.sp),
-                    keyboardOptions = KeyboardOptions(
-                        capitalization = KeyboardCapitalization.Characters,
-                        autoCorrectEnabled = false,
-                        imeAction = ImeAction.Done,
-                    ),
-                    keyboardActions = KeyboardActions(onDone = { onConfirm(code) }),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Palette.Acento,
-                        cursorColor = Palette.Acento,
-                        focusedTextColor = Palette.Papel,
-                        unfocusedTextColor = Palette.Papel,
-                    ),
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = { onConfirm(code) }, enabled = code.isNotBlank()) { Text("Buscar", color = Palette.Acento) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar", color = Palette.Papel) } },
-        containerColor = Palette.Superficie,
-        titleContentColor = Palette.Papel,
-        textContentColor = Palette.TextoSuave,
     )
 }
 

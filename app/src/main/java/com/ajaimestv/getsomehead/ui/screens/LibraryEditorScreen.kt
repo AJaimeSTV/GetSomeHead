@@ -101,7 +101,7 @@ fun LibraryEditorScreen(
         ) {
             Spacer(Modifier.height(8.dp))
             Text(
-                if (library == null) "NUEVA LIBRERÍA" else "EDITAR LIBRERÍA",
+                if (library == null) "NUEVO CABEZARIO" else "EDITAR CABEZARIO",
                 color = Palette.Papel, fontFamily = Anton, fontSize = 48.sp, lineHeight = 48.sp,
             )
             Field("Nombre") {
@@ -167,13 +167,13 @@ fun LibraryEditorScreen(
             }
             if (library != null) {
                 TextButton(onClick = { confirmDelete = true }) {
-                    Text("Borrar librería", color = Palette.TextoSuave, fontFamily = Inter, fontSize = 15.sp)
+                    Text("Borrar cabezario", color = Palette.TextoSuave, fontFamily = Inter, fontSize = 15.sp)
                 }
             }
         }
         Spacer(Modifier.height(12.dp))
         AccentButton(
-            "Guardar librería",
+            "Guardar cabezario",
             onClick = {
                 if (input.isNotBlank()) addInput()
                 onSave(name.trim(), words.toList())
@@ -260,7 +260,7 @@ private fun DarkSearchField(value: String, onValueChange: (String) -> Unit, modi
         textStyle = TextStyle(color = Palette.Papel, fontFamily = Inter, fontSize = 16.sp),
         cursorBrush = SolidColor(Palette.Papel),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        modifier = modifier.semantics { contentDescription = "Buscar en la librería" },
+        modifier = modifier.semantics { contentDescription = "Buscar en el cabezario" },
         decorationBox = { inner ->
             Box(
                 Modifier
