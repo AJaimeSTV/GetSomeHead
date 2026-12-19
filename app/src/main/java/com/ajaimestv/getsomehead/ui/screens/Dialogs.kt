@@ -53,12 +53,12 @@ fun MergeDialog(request: MergeRequest, onConfirm: (Set<String>) -> Unit, onCance
     var keep by rememberSaveable { mutableStateOf(request.local.map { it.id }.toSet()) }
     AlertDialog(
         onDismissRequest = onCancel,
-        title = { Text("¿Qué hacemos con tus librerías?") },
+        title = { Text("¿Qué hacemos con tus palabrarios?") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    "Tienes librerías creadas en este móvil. Marca las que quieres añadir a tu cuenta. " +
-                        "Las que no marques se borrarán del móvil.",
+                    "Tienes palabrarios creados en este móvil. Marca los que quieres añadir a tu cuenta. " +
+                        "Los que no marques se borrarán del móvil.",
                     lineHeight = 20.sp,
                 )
                 request.local.forEach { library ->
@@ -106,10 +106,10 @@ fun ShareDialog(info: ShareInfo, onDismiss: () -> Unit) {
                         type = "text/plain"
                         putExtra(
                             Intent.EXTRA_TEXT,
-                            "Te comparto mi librería \"${info.libraryName}\" de Get Some Head: ${info.link}",
+                            "Te comparto mi palabrario \"${info.libraryName}\" de Get Some Head: ${info.link}",
                         )
                     }
-                    context.startActivity(Intent.createChooser(send, "Compartir librería"))
+                    context.startActivity(Intent.createChooser(send, "Compartir palabrario"))
                 })
             }
         },
@@ -131,7 +131,7 @@ fun IncomingDialog(shared: SharedLibrary, signedIn: Boolean, onAccept: () -> Uni
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("${shared.words.size} palabras: $preview", lineHeight = 20.sp)
                 Text(
-                    if (signedIn) "Se añadirá a tu cuenta." else "Se añadirá a tus librerías de este móvil.",
+                    if (signedIn) "Se añadirá a tu cuenta." else "Se añadirá a tus palabrarios de este móvil.",
                     fontWeight = FontWeight.SemiBold,
                 )
             }

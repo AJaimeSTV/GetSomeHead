@@ -4,15 +4,15 @@ App de Android para el grupo de amigos: cada día te da una palabra para complet
 
 ## Qué hace (versión 0.1)
 
-- **Palabra del día**: sale al azar de la librería que tengas elegida. Cambia a medianoche (hora de Madrid).
-  No se repite ninguna hasta que hayan salido todas las de esa librería. Si cambias de librería a mitad
-  de día, la palabra de hoy se queda igual; la nueva librería se usa a partir de mañana.
-- **Librerías**: la General (14.034 sustantivos de uso actual) y las que crees tú. Solo puede haber una activa.
+- **Palabra del día**: sale al azar del palabrario que tengas elegido. Cambia a medianoche (hora de Madrid).
+  No se repite ninguna hasta que hayan salido todas las de ese palabrario. Si cambias de palabrario a mitad
+  de día, la palabra de hoy se queda igual; el nuevo palabrario se usa a partir de mañana.
+- **Palabrarios**: el General (14.034 sustantivos de uso actual) y los que crees tú. Solo puede haber uno activo.
 - Funciona **sin cuenta**: todo se guarda en el móvil.
 
 - **Widget** de pantalla de inicio con la hoja de calendario.
-- **Cuenta de Google opcional** (botón en Librerías) para guardar tus librerías en la nube.
-- **Compartir librerías**: enlace (WhatsApp, email…), código QR o código corto de 6 caracteres.
+- **Cuenta de Google opcional** (botón en Palabrarios) para guardar tus palabrarios en la nube.
+- **Compartir palabrarios**: enlace (WhatsApp, email…) o código QR.
 
 ## Firebase (login y compartir)
 
@@ -41,13 +41,13 @@ descarga el `.apk` desde el móvil y ábrelo (Android pedirá permiso para insta
 Estructura del código (`app/src/main/java/com/ajaimestv/getsomehead/`):
 
 - `data/WordOfTheDay.kt`: las reglas de la palabra del día.
-- `data/LibraryRepository.kt`: guarda librerías y estado en el móvil.
+- `data/LibraryRepository.kt`: guarda palabrarios y estado en el móvil.
 - `ui/components/CalendarCard.kt`: la hoja de calendario (se reutilizará en el widget).
-- `ui/screens/`: pantalla principal, Librerías y crear/editar librería.
+- `ui/screens/`: pantalla principal, Palabrarios y crear/editar palabrario.
 
 ## Créditos y licencias
 
-- Librería General: diccionario español de [FreeLing](https://github.com/TALP-UPC/FreeLing), del proyecto
+- Palabrario General: diccionario español de [FreeLing](https://github.com/TALP-UPC/FreeLing), del proyecto
   Spanish Resource Grammar del IULA (Universitat Pompeu Fabra), licencia LGPLLR. La lista filtrada se
   distribuye con la misma licencia (`app/src/main/assets/librerias/`).
 - Frecuencias de uso (tiers, percentil y veces por millón): [wordfreq](https://github.com/rspeer/wordfreq),

@@ -70,7 +70,7 @@ data class CalendarCardData(
     val weekday: String,
     val word: String,
     val libraryName: String,
-    /** Texto en lugar de "de la librería X" (días futuros o sin palabra). */
+    /** Texto en lugar de "del palabrario X" (días futuros o sin palabra). */
     val note: String? = null,
     /** Tier, percentil y frecuencia (solo palabras de las que sabemos su uso). */
     val rarity: WordRarity? = null,
@@ -217,7 +217,7 @@ fun CalendarPage(data: CalendarCardData, modifier: Modifier = Modifier, onInfo: 
                     Spacer(Modifier.height(12.dp * k))
                     Text(
                         buildAnnotatedString {
-                            append("de la librería ")
+                            append("del palabrario ")
                             withStyle(SpanStyle(color = Palette.Tinta, fontWeight = FontWeight.Bold)) {
                                 append(data.libraryName)
                             }
