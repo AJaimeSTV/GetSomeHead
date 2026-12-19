@@ -69,7 +69,7 @@ class ScreenshotTest {
     )
 
     private val navidad = SpecialCatalog(
-        listOf(SpecialLibraryInfo("navidad", "Navidad", "navidad.txt")),
+        listOf(SpecialLibraryInfo("navidad", "Navideño", "navidad.txt")),
         mapOf("navidad" to List(155) { "p$it" }),
     )
 
@@ -86,6 +86,32 @@ class ScreenshotTest {
     @Test
     fun principalTapada() = shoot("principal-tapada") { HomeScreen(state.copy(revealedDate = null), onOpenLibraries = {}) }
 
+    @androidx.compose.runtime.Composable
+    private fun navidad(content: @androidx.compose.runtime.Composable () -> Unit) =
+        androidx.compose.runtime.CompositionLocalProvider(
+            com.ajaimestv.getsomehead.ui.theme.LocalThemeStyle provides com.ajaimestv.getsomehead.ui.theme.ThemeStyles.BlancaNavidad,
+        ) { content() }
+
+    private val navidadState = state.copy(
+        today = DailyWord("2026-12-19", "zambomba", "navidad", "Navideño"),
+        revealedDate = "2026-12-19",
+    )
+
+    @Test
+    fun blancaNavidad() = shoot("navidad-principal") {
+        navidad { HomeScreen(navidadState, onOpenLibraries = {}, rarity = mapOf("zambomba" to WordRarity(Tier.EPICA, 82, 2.5)), onInfo = {}) }
+    }
+
+    @Test
+    fun blancaNavidadTapada() = shoot("navidad-tapada") {
+        navidad { HomeScreen(navidadState.copy(revealedDate = null), onOpenLibraries = {}) }
+    }
+
+    @Test
+    fun blancaNavidadPrueba() = shoot("navidad-prueba") {
+        ThemePreviewScreen(Themes.byId("navidad-blanca")!!, navidadState.today, null, false, {}, {}, {})
+    }
+
     @Test
     fun temaVistaPreviaTapada() = shoot("tema-tapado") {
         ThemePreviewScreen(Themes.byId("clasico")!!, state.today, null, true, {}, {}, {})
@@ -101,7 +127,7 @@ class ScreenshotTest {
 
     @Test
     fun temaEnDiseno() = shoot("tema-en-diseno") {
-        ThemePreviewScreen(Themes.byId("luces")!!, state.today, null, false, {}, {}, {})
+        ThemePreviewScreen(Themes.byId("campanadas")!!, state.today, null, false, {}, {}, {})
     }
 
     /** La miniatura del tema Clásico para la pantalla de Temas: la pantalla principal antes de revelar. */

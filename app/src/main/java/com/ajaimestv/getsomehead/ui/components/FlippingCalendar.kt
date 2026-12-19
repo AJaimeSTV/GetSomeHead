@@ -79,20 +79,22 @@ fun FlippingCalendar(
     onInfo: ((String) -> Unit)? = null,
     /** La palabra de hoy aún no se ha revelado: la tapa la hoja que se arranca. */
     hideToday: Boolean = false,
-    onRevealed: () -> Unit = {},
+    onRevealed: (LocalDate) -> Unit = {},
+    /** Avisa del día que se está mirando (para las opciones de prueba). */
+    onShownChange: (LocalDate) -> Unit = {},
 ) {
-    // Se acaba de arrancar la hoja de hoy (para el "pop" de la etiqueta, el sello y el confeti).
-    var justRevealed by remember { mutableStateOf(false) }
+    // Día cuya hoja se acaba de arrancar (para el "pop" de la etiqueta, el sello y el confeti).
+    var justRevealed by remember { mutableStateOf<LocalDate?>(null) }
     fun dataFor(date: LocalDate): CalendarCardData {
         val daily = state.wordOn(date.toString())
+        val covered = (hideToday && date == today) || date.toString() in state.coveredDates
         return CalendarCardData.forDate(date, daily, today)
-            .copy(rarity = daily?.let(rarityOf), hidden = hideToday && date == today && daily != null)
+            .copy(rarity = daily?.let(rarityOf), hidden = covered && daily != null)
     }
-    val reveal = rememberRevealState(today)
-    val todayTier = state.wordOn(today.toString())?.let(rarityOf)?.tier
+    val revealedTier = justRevealed?.let { state.wordOn(it.toString()) }?.let(rarityOf)?.tier
     val shake = remember { Animatable(0f) }
     LaunchedEffect(justRevealed) {
-        if (justRevealed && todayTier != null && todayTier >= Tier.LEGENDARIO) {
+        if (justRevealed != null && revealedTier != null && revealedTier >= Tier.LEGENDARIO) {
             repeat(2) {
                 shake.animateTo(-8f, tween(40))
                 shake.animateTo(8f, tween(80))
@@ -102,6 +104,7 @@ fun FlippingCalendar(
     }
     var shownText by rememberSaveable { mutableStateOf(today.toString()) }
     val shown = LocalDate.parse(shownText)
+    LaunchedEffect(shownText) { onShownChange(shown) }
     var flip by remember { mutableStateOf<Flip?>(null) }
     var monthDirection by remember { mutableIntStateOf(1) }
     val progress = remember { Animatable(0f) }
@@ -165,7 +168,7 @@ fun FlippingCalendar(
         Modifier
             .fillMaxSize()
             .clip(RoundedCornerShape(20.dp))
-            .background(Palette.Papel)
+            .background(com.ajaimestv.getsomehead.ui.theme.LocalThemeStyle.current.paper)
             // Que el gesto de "atrás" de Android no se coma los deslizamientos laterales.
             .systemGestureExclusion()
             .pointerInput(Unit) {
@@ -244,14 +247,15 @@ fun FlippingCalendar(
                     Modifier.fillMaxSize(),
                     onInfo = onInfo?.let { info -> { info(data.word) } },
                     cover = if (data.hidden) ({
-                        TearOffCover(reveal, data.rarity?.tier) { justRevealed = true; onRevealed() }
+                        val reveal = rememberRevealState(date.toString() + data.word)
+                        TearOffCover(reveal, data.rarity?.tier) { justRevealed = date; onRevealed(date) }
                     }) else null,
-                    justRevealed = justRevealed && date == today,
+                    justRevealed = justRevealed == date,
                 )
             }
         }
     }
-    if (justRevealed && shown == today) RevealCelebration(todayTier)
+    if (justRevealed != null && shown == justRevealed) RevealCelebration(revealedTier)
     }
 }
 

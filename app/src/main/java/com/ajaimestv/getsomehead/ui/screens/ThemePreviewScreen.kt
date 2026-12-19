@@ -1,5 +1,13 @@
 package com.ajaimestv.getsomehead.ui.screens
 
+import androidx.compose.ui.platform.LocalConfiguration
+import com.ajaimestv.getsomehead.ui.components.Icons
+import com.ajaimestv.getsomehead.ui.components.RoundIconButton
+import com.ajaimestv.getsomehead.ui.components.Logo
+import com.ajaimestv.getsomehead.ui.components.SnowField
+import com.ajaimestv.getsomehead.ui.theme.ThemeStyles
+import com.ajaimestv.getsomehead.ui.theme.LocalThemeStyle
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -56,6 +64,12 @@ fun ThemePreviewScreen(
     onUse: () -> Unit,
     initialPhase: RevealPhase = RevealPhase.HIDDEN,
 ) {
+    if (theme.ready) {
+        CompositionLocalProvider(LocalThemeStyle provides ThemeStyles.of(theme.id)) {
+            ThemedPreview(theme, sample, rarity, selected, onBack, onAnotherWord, onUse, initialPhase)
+        }
+        return
+    }
     Column(
         Modifier
             .fillMaxSize()
@@ -67,7 +81,7 @@ fun ThemePreviewScreen(
         Spacer(Modifier.height(14.dp))
         Text(theme.name, color = Palette.Papel, fontFamily = Inter, fontSize = 22.sp, lineHeight = 26.sp)
         Spacer(Modifier.height(12.dp))
-        if (!theme.ready) {
+        run {
             // Aún sin programar: se enseña el boceto.
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Image(
@@ -83,25 +97,56 @@ fun ThemePreviewScreen(
                 color = Palette.TextoSuave, fontFamily = Inter, fontSize = 15.sp, lineHeight = 20.sp,
                 textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
             )
-            return@Column
         }
-        val reveal = rememberRevealState(sample, initialPhase)
-        val today = sample?.date?.let(java.time.LocalDate::parse) ?: WordOfTheDay.todayInMadrid()
-        val data = CalendarCardData.from(sample, today).copy(rarity = rarity)
-        Box(Modifier.weight(1f).fillMaxWidth()) {
-            Column(Modifier.fillMaxSize().clip(RoundedCornerShape(20.dp)).background(Palette.Papel)) {
-                MonthBand { MonthText(data.month) }
-                CalendarPage(
-                    data,
-                    Modifier.weight(1f),
-                    cover = { TearOffCover(reveal, rarity?.tier) },
-                    justRevealed = reveal.phase == RevealPhase.REVEALED,
-                )
+    }
+}
+
+@Composable
+private fun ThemedPreview(
+    theme: AppTheme,
+    sample: DailyWord?,
+    rarity: WordRarity?,
+    selected: Boolean,
+    onBack: () -> Unit,
+    onAnotherWord: () -> Unit,
+    onUse: () -> Unit,
+    initialPhase: RevealPhase,
+) {
+    val style = LocalThemeStyle.current
+    val reveal = rememberRevealState(sample, initialPhase)
+    val today = sample?.date?.let(java.time.LocalDate::parse) ?: WordOfTheDay.todayInMadrid()
+    val data = CalendarCardData.from(sample, today).copy(rarity = rarity)
+    val revealed = reveal.phase == RevealPhase.REVEALED
+    Box(Modifier.fillMaxSize().background(style.background)) {
+        if (style.christmas) SnowField()
+        Column(
+            Modifier
+                .fillMaxSize()
+                .safeDrawingPadding()
+                .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 20.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                RoundIconButton("Volver", onBack) { Icons.Back() }
+                Text("Probando: ${theme.name}", color = Palette.Papel, fontFamily = Inter, fontSize = 17.sp, maxLines = 1)
             }
-            if (reveal.phase == RevealPhase.REVEALED) RevealCelebration(rarity?.tier)
-        }
-        Spacer(Modifier.height(14.dp))
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            Spacer(Modifier.height(16.dp))
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                Logo(width = minOf(maxWidth, LocalConfiguration.current.screenHeightDp.dp * 0.42f))
+            }
+            Spacer(Modifier.height(20.dp))
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                Column(Modifier.fillMaxSize().clip(RoundedCornerShape(20.dp)).background(style.paper)) {
+                    MonthBand { MonthText(data.month) }
+                    CalendarPage(
+                        data,
+                        Modifier.weight(1f),
+                        cover = { TearOffCover(reveal, rarity?.tier) },
+                        justRevealed = revealed,
+                    )
+                }
+                if (revealed) RevealCelebration(rarity?.tier)
+            }
+            Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 AccentButton("Otra palabra", onAnotherWord, Modifier.weight(1f))
                 AccentButton(if (selected) "En uso" else "Usar tema", onUse, Modifier.weight(1f), enabled = !selected)

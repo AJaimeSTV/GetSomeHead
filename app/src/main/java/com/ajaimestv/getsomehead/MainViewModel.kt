@@ -1,5 +1,6 @@
 package com.ajaimestv.getsomehead
 
+import com.ajaimestv.getsomehead.data.Tier
 import com.ajaimestv.getsomehead.data.DailyWord
 import com.ajaimestv.getsomehead.data.Themes
 import android.app.Application
@@ -215,9 +216,38 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { _themeSample.value = repository.sampleWord() }
     }
 
-    fun markRevealed() {
-        val date = state.value.today?.date ?: return
+    fun markRevealed(date: String? = state.value.today?.date) {
+        date ?: return
         viewModelScope.launch { repository.markRevealed(date) }
+    }
+
+    /** Prueba: vuelve a tapar la palabra del día que se está mirando. */
+    fun coverForTesting(date: String) {
+        viewModelScope.launch { repository.cover(date) }
+    }
+
+    /** Prueba: cambia la palabra del día que se está mirando por otra al azar del [tier] elegido. */
+    fun replaceWordForTesting(date: String, tier: Tier) {
+        viewModelScope.launch {
+            val daily = state.value.wordOn(date) ?: run {
+                _message.value = "Ese día no tiene palabra."
+                return@launch
+            }
+            val table = _rarity.value.ifEmpty { WordFrequency.load(getApplication()) }
+            val candidates = repository.wordsOfLibrary(daily.libraryId).filter { word ->
+                WordRarity.of(daily.copy(word = word), table)?.tier == tier
+            }.ifEmpty {
+                // El cabezario no tiene ninguna de esa rareza: se coge de la General.
+                table.filterValues { it.tier == tier }.keys.toList()
+            }
+            val word = candidates.filter { it != daily.word }.randomOrNull()
+            if (word == null) {
+                _message.value = "No hay palabras ${tier.label} para cambiarla."
+            } else {
+                repository.replaceWord(date, word)
+                syncHistory()
+            }
+        }
     }
 
     fun selectTheme(id: String) {

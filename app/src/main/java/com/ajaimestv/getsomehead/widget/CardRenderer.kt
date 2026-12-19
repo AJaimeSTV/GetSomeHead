@@ -1,5 +1,9 @@
 package com.ajaimestv.getsomehead.widget
 
+import com.ajaimestv.getsomehead.ui.components.snowEdge
+import com.ajaimestv.getsomehead.ui.components.drawTinsel
+import com.ajaimestv.getsomehead.ui.theme.ThemeStyles
+import com.ajaimestv.getsomehead.ui.theme.ThemeStyle
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -26,17 +30,23 @@ import kotlin.math.min
  */
 object CardRenderer {
 
-    fun render(context: Context, data: CalendarCardData, widthDp: Float, heightDp: Float): Bitmap {
+    fun render(
+        context: Context,
+        data: CalendarCardData,
+        widthDp: Float,
+        heightDp: Float,
+        style: ThemeStyle = ThemeStyles.Clasico,
+    ): Bitmap {
         // Resolución limitada para no pasarnos del tamaño máximo que admite un widget.
         val scale = min(context.resources.displayMetrics.density, 2.5f)
         val w = (widthDp * scale).toInt().coerceAtLeast(1)
         val h = (heightDp * scale).toInt().coerceAtLeast(1)
         val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-        draw(Canvas(bitmap), context, data, w.toFloat(), h.toFloat(), scale)
+        draw(Canvas(bitmap), context, data, w.toFloat(), h.toFloat(), scale, style)
         return bitmap
     }
 
-    private fun draw(canvas: Canvas, context: Context, data: CalendarCardData, w: Float, h: Float, dp: Float) {
+    private fun draw(canvas: Canvas, context: Context, data: CalendarCardData, w: Float, h: Float, dp: Float, theme: ThemeStyle) {
         val anton = ResourcesCompat.getFont(context, R.font.anton) ?: Typeface.DEFAULT_BOLD
         val interBold = ResourcesCompat.getFont(context, R.font.inter_bold) ?: Typeface.DEFAULT_BOLD
         val inter = ResourcesCompat.getFont(context, R.font.inter_regular) ?: Typeface.DEFAULT
@@ -45,18 +55,35 @@ object CardRenderer {
         val card = Path().apply { addRoundRect(RectF(0f, 0f, w, h), radius, radius, Path.Direction.CW) }
         canvas.save()
         canvas.clipPath(card)
-        canvas.drawColor(Palette.Papel.toArgb())
+        canvas.drawColor(theme.paper.toArgb())
 
         val padX = min(20 * dp, w * 0.06f)
         val innerW = w - 2 * padX
         val compact = h < 150 * dp
 
         // Franja roja con el mes
-        val bandH = (h * if (compact) 0.22f else 0.13f).coerceIn(18 * dp, 56 * dp)
-        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Palette.Acento.toArgb() }
+        val bandH = if (theme.christmas) {
+            (h * if (compact) 0.33f else 0.24f).coerceIn(26 * dp, 64 * dp)
+        } else {
+            (h * if (compact) 0.22f else 0.13f).coerceIn(18 * dp, 56 * dp)
+        }
+        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = theme.band.toArgb() }
         canvas.drawRect(0f, 0f, w, bandH, fill)
         val monthPaint = textPaint(interBold, Palette.Blanco.toArgb()).apply { letterSpacing = 0.12f }
-        drawFitted(canvas, data.month.uppercase(), monthPaint, w / 2, 0f, innerW, bandH, bandH * 0.5f)
+        if (theme.christmas) {
+            // Blanca Navidad: espumillón (con bombillas fijas salvo en el 4×1) y nieve abajo, sin animación.
+            val tinselH = bandH * if (compact) 0.4f else 0.5f
+            val bulbs = if (compact) 0 else ((w / dp) / 34f).toInt().coerceIn(5, 10)
+            ComposeDraw.into(canvas, w, tinselH, dp) { drawTinsel(this, bulbs, 0L) }
+            canvas.save()
+            canvas.translate(0f, bandH - 7 * dp)
+            ComposeDraw.into(canvas, w, 7 * dp, dp) { snowEdge() }
+            canvas.restore()
+            val textTop = if (compact) tinselH else bandH * 0.56f
+            drawFitted(canvas, data.month.uppercase(), monthPaint, w / 2, textTop, innerW, bandH - textTop - 5 * dp, (bandH - textTop) * 0.45f)
+        } else {
+            drawFitted(canvas, data.month.uppercase(), monthPaint, w / 2, 0f, innerW, bandH, bandH * 0.5f)
+        }
 
         var top = bandH
         if (!compact) {
@@ -151,5 +178,18 @@ object CardRenderer {
         val r = Rect()
         paint.getTextBounds(sample, 0, sample.length, r)
         return r.height().toFloat()
+    }
+}
+
+/** Dibuja con las funciones de Compose (espumillón, nieve) sobre un Canvas normal de Android. */
+private object ComposeDraw {
+    fun into(canvas: Canvas, w: Float, h: Float, dp: Float, block: androidx.compose.ui.graphics.drawscope.DrawScope.() -> Unit) {
+        androidx.compose.ui.graphics.drawscope.CanvasDrawScope().draw(
+            androidx.compose.ui.unit.Density(dp),
+            androidx.compose.ui.unit.LayoutDirection.Ltr,
+            androidx.compose.ui.graphics.Canvas(canvas),
+            androidx.compose.ui.geometry.Size(w, h),
+            block,
+        )
     }
 }

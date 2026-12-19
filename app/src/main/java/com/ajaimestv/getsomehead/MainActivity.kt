@@ -1,5 +1,8 @@
 package com.ajaimestv.getsomehead
 
+import com.ajaimestv.getsomehead.ui.theme.ThemeStyles
+import com.ajaimestv.getsomehead.ui.theme.LocalThemeStyle
+import androidx.compose.runtime.CompositionLocalProvider
 import android.content.Intent
 import android.os.Bundle
 import androidx.compose.foundation.layout.Box
@@ -105,12 +108,15 @@ private fun App(pendingCode: String?, onCodeHandled: () -> Unit, vm: MainViewMod
     }
     BackHandler(enabled = screen != "home") { back() }
 
+    CompositionLocalProvider(LocalThemeStyle provides ThemeStyles.of(state.selectedThemeId)) {
     when {
         screen == "home" -> HomeScreen(
             state,
             onOpenLibraries = { screen = "libraries" },
             onOpenThemes = { screen = "themes" },
-            onRevealed = vm::markRevealed,
+            onRevealed = { vm.markRevealed(it) },
+            onCover = vm::coverForTesting,
+            onReplaceWord = vm::replaceWordForTesting,
             onFillPastDays = vm::fillPastDaysForTesting,
             onClearHistory = vm::clearHistoryForTesting,
             rarity = rarity,
@@ -169,6 +175,7 @@ private fun App(pendingCode: String?, onCodeHandled: () -> Unit, vm: MainViewMod
                 },
             )
         }
+    }
     }
 
     mergeRequest?.let { MergeDialog(it, vm::confirmMerge, vm::cancelMerge) }

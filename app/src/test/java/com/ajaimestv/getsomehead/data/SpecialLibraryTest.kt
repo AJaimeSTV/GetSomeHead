@@ -22,13 +22,13 @@ class SpecialLibraryTest {
             .map { it.substringBefore('|').trim().lowercase() }.filter { it.isNotEmpty() && !it.startsWith("#") }
         SpecialLibraries.ensureLoaded(context)
         assertEquals(words.distinct().size, SpecialLibraries.wordsOf("navidad").size)
-        assertEquals("Navidad", SpecialLibraries.byId("navidad")!!.name)
+        assertEquals("Navideño", SpecialLibraries.byId("navidad")!!.name)
         assertTrue(SpecialLibraries.byId("navidad")!!.premium)
         repo.selectLibrary("navidad")
         repo.refresh(LocalDate.of(2026, 12, 24))
         val today = repo.state.value.today!!
         assertEquals("navidad", today.libraryId)
-        assertEquals("Navidad", today.libraryName)
+        assertEquals("Navideño", today.libraryName)
         assertTrue(today.word in words)
     }
 

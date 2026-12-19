@@ -89,11 +89,14 @@ fun TearOffCover(state: RevealState, tier: Tier?, onRevealed: () -> Unit = {}) {
     val fallSide = with(LocalDensity.current) { 40.dp.toPx() }
 
     val reduceMotion = rememberReduceMotion()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val jingle = com.ajaimestv.getsomehead.ui.theme.LocalThemeStyle.current.christmas
 
     fun start() {
         if (state.phase != RevealPhase.HIDDEN) return
         if (reduceMotion) {
             state.phase = RevealPhase.REVEALED
+            if (jingle) playJingle(context)
             onRevealed()
             return
         }
@@ -111,14 +114,15 @@ fun TearOffCover(state: RevealState, tier: Tier?, onRevealed: () -> Unit = {}) {
             wiggling.cancel()
             wiggle.snapTo(0f)
             state.phase = RevealPhase.FALLING
+            if (jingle) playJingle(context)
             fall.animateTo(1f, tween(750, easing = FallEasing))
             state.phase = RevealPhase.REVEALED
             onRevealed()
         }
     }
 
-    CoverSheet(
-        Modifier
+    val christmas = com.ajaimestv.getsomehead.ui.theme.LocalThemeStyle.current.christmas
+    val sheetModifier = Modifier
             .graphicsLayer {
                 val f = fall.value
                 transformOrigin = TransformOrigin(0.06f, 0f)
@@ -128,8 +132,8 @@ fun TearOffCover(state: RevealState, tier: Tier?, onRevealed: () -> Unit = {}) {
                 translationY = fallDistance * f
                 alpha = 1f - f
             }
-            .clickable(role = Role.Button, onClickLabel = "Arrancar la hoja para ver la palabra") { start() },
-    )
+            .clickable(role = Role.Button, onClickLabel = "Arrancar la hoja para ver la palabra") { start() }
+    if (christmas) GiftSheet(sheetModifier) else CoverSheet(sheetModifier)
 }
 
 /** El papel que tapa la palabra (quieto). */
@@ -196,31 +200,64 @@ fun SiuStamp(k: Float = 1f, modifier: Modifier = Modifier) {
     )
 }
 
-/** Confeti para las palabras Legendarias y CR7. Se pinta una vez y acaba. */
+/**
+ * Confeti al revelar. Clásico: Legendario y CR7, 30 piezas. Blanca Navidad: con los colores de las
+ * bombillas desde Épica (50, 70, 80 y 110 piezas), que se desvanece al llegar abajo. Se pinta una vez y acaba.
+ */
 @Composable
 fun RevealCelebration(tier: Tier?, modifier: Modifier = Modifier) {
-    if (tier == null || tier < Tier.LEGENDARIO) return
+    val christmas = com.ajaimestv.getsomehead.ui.theme.LocalThemeStyle.current.christmas
+    val count = when {
+        tier == null -> 0
+        christmas -> when (tier) {
+            Tier.EPICA -> 50
+            Tier.MITICO -> 70
+            Tier.LEGENDARIO -> 80
+            Tier.CR7 -> 110
+            else -> 0
+        }
+        tier >= Tier.LEGENDARIO -> 30
+        else -> 0
+    }
+    if (count == 0 || tier == null) return
+    val total = if (christmas) 3200 else 1800
     val progress = remember { Animatable(0f) }
-    androidx.compose.runtime.LaunchedEffect(Unit) { progress.animateTo(1f, tween(1800)) }
-    val colors = listOf(Color(tier.color), Palette.Acento, Palette.Tinta, Color(tier.color))
-    Box(modifier.fillMaxSize()) {
-        Canvas(Modifier.fillMaxSize()) {
-            val p = progress.value
-            if (p >= 1f) return@Canvas
-            repeat(30) { k ->
-                val start = ((k * 53) % 500) / 1800f
-                val t = ((p - start) / (1f - start)).coerceIn(0f, 1f)
-                if (t <= 0f) return@repeat
-                val x = size.width * ((k * 37) % 100) / 100f + (((k * 71) % 160) - 80).dp.toPx() * t
-                val y = -20.dp.toPx() + (size.height + 40.dp.toPx()) * t * t
+    androidx.compose.runtime.LaunchedEffect(Unit) { progress.animateTo(1f, tween(total, easing = LinearEasing)) }
+    val colors = if (christmas) com.ajaimestv.getsomehead.ui.theme.Xmas.Bulbs
+    else listOf(Color(tier.color), Palette.Acento, Palette.Tinta, Color(tier.color))
+    Canvas(modifier.fillMaxSize()) {
+        val now = progress.value * total
+        if (progress.value >= 1f) return@Canvas
+        repeat(count) { k ->
+            val delayMs = if (christmas) (k * 53) % 900 else (k * 53) % 500
+            val life = if (christmas) 2200 + (k * 29) % 900 else total - delayMs
+            val t = ((now - delayMs) / life).coerceIn(0f, 1f)
+            if (t <= 0f || t >= 1f) return@repeat
+            val eased = t * t
+            val x = size.width * ((k * 37) % 100) / 100f + (((k * 71) % 160) - 80).dp.toPx() * t
+            val y = -20.dp.toPx() + (size.height + 40.dp.toPx()) * eased
+            val alpha = if (christmas) (if (t > 0.85f) (1f - t) / 0.15f else 1f) else 1f - 0.8f * t
+            val color = colors[k % colors.size].copy(alpha = alpha.coerceIn(0f, 1f))
+            if (christmas && k % 3 != 1) {
+                drawCircle(color, 3.5.dp.toPx(), Offset(x, y))
+            } else {
+                val w = if (christmas) 9.dp.toPx() else 8.dp.toPx()
+                val h = if (christmas) 9.dp.toPx() else 14.dp.toPx()
                 rotate(((k * 97) % 720 - 360) * t, Offset(x, y)) {
-                    drawRect(
-                        colors[k % 4].copy(alpha = 1f - 0.8f * t),
-                        topLeft = Offset(x - 4.dp.toPx(), y - 7.dp.toPx()),
-                        size = Size(8.dp.toPx(), 14.dp.toPx()),
-                    )
+                    drawRect(color, topLeft = Offset(x - w / 2, y - h / 2), size = Size(w, h))
                 }
             }
         }
+    }
+}
+
+/** Cascabeles al revelar en Blanca Navidad, solo si el móvil no está en silencio ni vibración. */
+fun playJingle(context: android.content.Context) {
+    val audio = context.getSystemService(android.media.AudioManager::class.java) ?: return
+    if (audio.ringerMode != android.media.AudioManager.RINGER_MODE_NORMAL) return
+    runCatching {
+        val player = android.media.MediaPlayer.create(context, com.ajaimestv.getsomehead.R.raw.cascabeles) ?: return
+        player.setOnCompletionListener { it.release() }
+        player.start()
     }
 }

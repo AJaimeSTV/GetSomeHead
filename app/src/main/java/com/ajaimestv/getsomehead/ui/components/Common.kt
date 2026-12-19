@@ -1,5 +1,7 @@
 package com.ajaimestv.getsomehead.ui.components
 
+import androidx.compose.foundation.layout.offset
+import com.ajaimestv.getsomehead.ui.theme.LocalThemeStyle
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -89,7 +91,17 @@ fun Logo(width: Dp, modifier: Modifier = Modifier) {
             StretchedText("GET", 113.dp * k, 46.dp * k, Palette.Papel)
             StretchedText("SOME", 113.dp * k, 46.dp * k, Palette.Papel)
         }
-        StretchedText("HEAD", 225.dp * k, 100.dp * k, Palette.Acento)
+        val style = LocalThemeStyle.current
+        Box {
+            StretchedText("HEAD", 225.dp * k, 100.dp * k, style.head)
+            // Blanca Navidad: gorro de Papá Noel sobre la A, inclinado a la derecha.
+            if (style.christmas) {
+                HatBox(
+                    68.dp * k, 54.dp * k,
+                    Modifier.offset(x = 118.dp * k, y = (-34).dp * k),
+                )
+            }
+        }
     }
 }
 

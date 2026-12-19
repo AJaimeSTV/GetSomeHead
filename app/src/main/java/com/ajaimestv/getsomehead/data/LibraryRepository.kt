@@ -68,7 +68,31 @@ class LibraryRepository private constructor(private val context: Context) {
     /** SOLO PARA PRUEBAS: olvida todas las palabras salidas (historial, hoy y usadas). */
     suspend fun clearHistory() = update { it.copy(today = null, history = emptyMap(), usedWords = emptyMap(), revealedDate = null) }
 
-    suspend fun markRevealed(date: String) = update { it.copy(revealedDate = date) }
+    suspend fun markRevealed(date: String) = update {
+        if (it.today?.date == date) it.copy(revealedDate = date, coveredDates = it.coveredDates - date)
+        else it.copy(coveredDates = it.coveredDates - date)
+    }
+
+    /** Prueba: vuelve a tapar la palabra de un día sin cambiarla. */
+    suspend fun cover(date: String) = update {
+        if (it.today?.date == date) it.copy(revealedDate = null) else it.copy(coveredDates = (it.coveredDates + date).distinct())
+    }
+
+    /** Prueba: cambia la palabra de un día por [word] (mismo cabezario). */
+    suspend fun replaceWord(date: String, word: String) = update { state ->
+        val old = state.wordOn(date) ?: return@update state
+        val new = old.copy(word = word)
+        state.copy(
+            today = if (state.today?.date == date) new else state.today,
+            history = if (state.history.containsKey(date)) state.history + (date to new) else state.history,
+        )
+    }
+
+    /** Palabras de un cabezario (para las pruebas de rareza). */
+    suspend fun wordsOfLibrary(id: String): List<String> {
+        val state = current()
+        return wordsOf(libraryById(state, id) ?: generalLibrary)
+    }
 
     /** Junta el historial guardado en la cuenta con el del móvil. */
     suspend fun mergeHistory(remote: Map<String, DailyWord>) = update { WordOfTheDay.mergeHistory(it, remote) }

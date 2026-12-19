@@ -34,9 +34,9 @@ object Themes {
             listOf(AppTheme(DEFAULT_ID, "Clásico", "La hoja de calendario de siempre", R.drawable.tema_clasico, ready = true)),
         ),
         ThemeGroup(
-            "navidad", "Navidad", "navidad",
+            "navidad", "Navideño", "navidad",
             listOf(
-                AppTheme("luces", "Luces y espumillón", "Guirnalda de bombillas y nieve", R.drawable.tema_luces, ready = false),
+                AppTheme("navidad-blanca", "Blanca Navidad", "Nieve, espumillón y papel de regalo", R.drawable.tema_blanca_navidad, ready = true),
                 AppTheme("el_gordo", "El Gordo", "Un décimo de lotería", R.drawable.tema_gordo, ready = false),
                 AppTheme("campanadas", "Campanadas", "Uvas, reloj y dorados", R.drawable.tema_campanadas, ready = false),
             ),
