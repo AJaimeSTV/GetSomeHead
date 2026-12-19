@@ -145,10 +145,6 @@ fun CoverSheet(modifier: Modifier = Modifier) {
             .background(CoverPaper)
             .drawBehind {
                 drawRect(Color.Black.copy(alpha = 0.08f), topLeft = Offset(0f, -4.dp.toPx()), size = Size(size.width, 4.dp.toPx()))
-                drawLine(
-                    CoverDash, Offset(0f, 2.dp.toPx()), Offset(size.width, 2.dp.toPx()), strokeWidth = 4.dp.toPx(),
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 6.dp.toPx())),
-                )
             }
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),

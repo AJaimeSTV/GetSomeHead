@@ -202,11 +202,6 @@ fun GiftSheet(modifier: Modifier = Modifier) {
             val rw = 28.dp.toPx()
             drawRect(Brush.horizontalGradient(Xmas.Ribbon, startX = size.width / 2 - rw / 2, endX = size.width / 2 + rw / 2), Offset(size.width / 2 - rw / 2, 0f), Size(rw, size.height))
             drawRect(Brush.verticalGradient(Xmas.Ribbon, startY = size.height / 2 - rw / 2, endY = size.height / 2 + rw / 2), Offset(0f, size.height / 2 - rw / 2), Size(size.width, rw))
-            // Borde de arriba: línea discontinua clara
-            drawLine(
-                Palette.Papel, Offset(0f, 1.5.dp.toPx()), Offset(size.width, 1.5.dp.toPx()), strokeWidth = 3.dp.toPx(),
-                pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx())),
-            )
         }
         Column(
             Modifier

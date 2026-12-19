@@ -59,6 +59,8 @@ android {
     testOptions {
         // Permite pintar las pantallas en el ordenador (sin móvil) para comprobar el diseño.
         unitTests.isIncludeAndroidResources = true
+        // Fotogramas de demos (solo con -Pdemo=true).
+        unitTests.all { it.systemProperty("demo", project.findProperty("demo")?.toString() ?: "false") }
     }
 }
 
