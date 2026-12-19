@@ -24,7 +24,7 @@ jobs:
       - name: Guardar APK para instalar en el móvil
         uses: actions/upload-artifact@v4
         with:
-          name: GetSomeHead-apk
+          name: Cabezalendario-apk
           path: app/build/outputs/apk/debug/app-debug.apk
       - name: Guardar capturas de pantalla
         uses: actions/upload-artifact@v4
@@ -37,9 +37,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
-          cp app/build/outputs/apk/debug/app-debug.apk GetSomeHead-$VERSION.apk
+          cp app/build/outputs/apk/debug/app-debug.apk Cabezalendario-$VERSION.apk
           if ! gh release view "v$VERSION" >/dev/null 2>&1; then
-            gh release create "v$VERSION" GetSomeHead-$VERSION.apk --title "Get Some Head $VERSION" --notes "APK para instalar en Android."
+            gh release create "v$VERSION" Cabezalendario-$VERSION.apk --title "Cabezalendario $VERSION" --notes "APK para instalar en Android."
           else
-            gh release upload "v$VERSION" GetSomeHead-$VERSION.apk --clobber
+            gh release upload "v$VERSION" Cabezalendario-$VERSION.apk --clobber
           fi

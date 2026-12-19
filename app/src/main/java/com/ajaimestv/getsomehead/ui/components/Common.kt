@@ -1,5 +1,6 @@
 package com.ajaimestv.getsomehead.ui.components
 
+import com.ajaimestv.getsomehead.data.WordOfTheDay
 import androidx.compose.foundation.layout.offset
 import com.ajaimestv.getsomehead.ui.theme.LocalThemeStyle
 import androidx.compose.foundation.BorderStroke
@@ -77,31 +78,71 @@ fun StretchedText(text: String, width: Dp, height: Dp, color: Color) {
     }
 }
 
-/** Logotipo GET / SOME apilados a la izquierda de HEAD en rojo. [width] es el ancho total. */
+/**
+ * Una fila del título en Anton, a todo [width] y con su alto natural (sin deformar la letra).
+ * El alto sale de la propia letra, así que si cambia el texto (el año) todo lo de debajo se recoloca solo.
+ */
 @Composable
-fun Logo(width: Dp, modifier: Modifier = Modifier) {
-    // Medidas del diseño para 350 de ancho: GET/SOME 113×46, hueco 12, HEAD 225×100.
-    val k = width / 350.dp
-    Row(
-        modifier.semantics { contentDescription = "Get Some Head" },
-        verticalAlignment = Alignment.Bottom,
-        horizontalArrangement = Arrangement.spacedBy(12.dp * k),
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp * k)) {
-            StretchedText("GET", 113.dp * k, 46.dp * k, Palette.Papel)
-            StretchedText("SOME", 113.dp * k, 46.dp * k, Palette.Papel)
+fun FitWidthText(text: String, width: Dp, color: Color) {
+    val context = LocalContext.current
+    val paint = remember(text, color) {
+        android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = ResourcesCompat.getFont(context, R.font.anton)
+            textSize = 200f
+            this.color = color.toArgb()
         }
-        val style = LocalThemeStyle.current
+    }
+    val bounds = remember(paint) { android.graphics.Rect().also { paint.getTextBounds(text, 0, text.length, it) } }
+    val height = width * (bounds.height().toFloat() / bounds.width())
+    Canvas(Modifier.size(width, height)) {
+        val s = size.width / bounds.width()
+        drawIntoCanvas { canvas ->
+            canvas.nativeCanvas.apply {
+                save()
+                scale(s, s)
+                drawText(text, -bounds.left.toFloat(), -bounds.top.toFloat(), paint)
+                restore()
+            }
+        }
+    }
+}
+
+/** Alto del título para un ancho dado (CABEZA + hueco + LENDARIO y el año), para que quepa en pantallas bajas. */
+const val LogoHeightRatio = 0.49f
+
+/**
+ * Título CABEZA (rojo) / LENDARIO + año (crema), cada fila a todo el ancho (Alberto, 19/12: "Cabezalendario").
+ * El año es el actual de Madrid. [width] es el ancho total.
+ */
+@Composable
+fun Logo(width: Dp, modifier: Modifier = Modifier, year: Int = WordOfTheDay.todayInMadrid().year) {
+    val style = LocalThemeStyle.current
+    val context = LocalContext.current
+    // Proporciones de CABEZA y de su C, para poner el gorro encima de la C sea cual sea el tamaño.
+    val metrics = remember {
+        val paint = android.graphics.Paint().apply { typeface = ResourcesCompat.getFont(context, R.font.anton); textSize = 200f }
+        val all = android.graphics.Rect().also { paint.getTextBounds("CABEZA", 0, 6, it) }
+        val c = android.graphics.Rect().also { paint.getTextBounds("C", 0, 1, it) }
+        Pair(all.height().toFloat() / all.width(), (c.right - all.left).toFloat() / all.width())
+    }
+    val rowH = width * metrics.first
+    val cW = width * metrics.second
+    Column(
+        modifier.semantics { contentDescription = "Cabezalendario $year" },
+        verticalArrangement = Arrangement.spacedBy(width * 0.017f),
+    ) {
         Box {
-            StretchedText("HEAD", 225.dp * k, 100.dp * k, style.head)
-            // Blanca Navidad: gorro de Papá Noel sobre la A, inclinado a la derecha.
+            FitWidthText("CABEZA", width, style.head)
+            // Blanca Navidad: gorro de Papá Noel sobre la C, inclinado a la derecha.
             if (style.christmas) {
+                val hatW = cW * 1.25f
                 HatBox(
-                    68.dp * k, 54.dp * k,
-                    Modifier.offset(x = 118.dp * k, y = (-34).dp * k),
+                    hatW, hatW * 0.8f,
+                    Modifier.offset(x = cW * 0.5f - hatW * 0.45f, y = -rowH * 0.3f),
                 )
             }
         }
+        FitWidthText("LENDARIO$year", width, Palette.Papel)
     }
 }
 
@@ -239,7 +280,7 @@ fun ScreenHeader(onBack: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RoundIconButton("Volver", onBack) { Icons.Back() }
-        Logo(width = 115.dp)
+        Logo(width = 100.dp)
     }
 }
 
